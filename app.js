@@ -1,6 +1,6 @@
-// AFundZ working application logic + external API adapters.
+// AFundZ working application logic + external API adapters (Clean blank-slate default state).
 
-const STORAGE_KEY = "afundz_app_v2";
+const STORAGE_KEY = "afundz_app_v3_clean";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 // Ganti URL di bawah ini dengan URL Cloudflare Worker kamu
@@ -56,28 +56,23 @@ const AFZ_SERVICES = {
   // 2. AI Itemized Receipt Parser for Split-Bill (Connect Vision LLM endpoint)
   async parseSplitReceipt(file) {
     await new Promise((r) => setTimeout(r, 450));
+    const hostId = state.splitPeople[0]?.id || "p-host";
     return {
       items: [
         {
           id: "it-" + Date.now() + "-1",
-          name: "Matcha Latte",
-          price: 28000,
-          owners: ["p-host"],
+          name: "Item 1",
+          price: 25000,
+          owners: [hostId],
         },
         {
           id: "it-" + Date.now() + "-2",
-          name: "Chicken Katsu Bowl",
-          price: 38000,
-          owners: ["p-raka"],
-        },
-        {
-          id: "it-" + Date.now() + "-3",
-          name: "Kentang Goreng (Share)",
-          price: 24000,
-          owners: ["p-host", "p-raka", "p-dina"],
+          name: "Item 2",
+          price: 30000,
+          owners: [hostId],
         },
       ],
-      tax: 9000,
+      tax: 5500,
     };
   },
 
@@ -163,13 +158,15 @@ const AFZ_SERVICES = {
       : "";
 
     const isTight =
-      ctx.safe < 15000 || q.includes("limit") || q.includes("jebol");
+      (ctx.limit > 0 && ctx.safe < 15000) ||
+      q.includes("limit") ||
+      q.includes("jebol");
     const isGoal =
       q.includes("konser") || q.includes("target") || q.includes("nabung");
 
     if (character.id === "pelatih") {
       if (isGoal)
-        return `Fokus target konser: terkumpul ${rupiah(ctx.goalSaved)} dari ${rupiah(ctx.goalTarget)}. Sisihkan receh harianmu sekarang.`;
+        return `Fokus target tabungan: terkumpul ${rupiah(ctx.goalSaved)} dari ${rupiah(ctx.goalTarget)}. Sisihkan receh harianmu sekarang.`;
       if (isTight)
         return `Peringatan disiplin! Sisa anggaran tinggal ${safe} dari ${limit}.${noteComment} Tahan pengeluaran non-esensial sampai besok.`;
       return `Laporan terkendali: terpakai ${spent}, sisa aman ${safe} dari limit ${limit}.${noteComment} Pertahankan ritme hematmu.`;
@@ -177,7 +174,7 @@ const AFZ_SERVICES = {
 
     if (character.id === "senpai") {
       if (isGoal)
-        return `Yo, tabungan konsermu udah jalan ${rupiah(ctx.goalSaved)} nih. Pelan-pelan asal konsisten pasti nyampe.`;
+        return `Yo, tabunganmu udah jalan ${rupiah(ctx.goalSaved)} nih. Pelan-pelan asal konsisten pasti nyampe.`;
       if (isTight)
         return `Waduh, sisa budgetmu tinggal ${safe} dari ${limit}.${noteComment} Santai dulu jajan beratnya biar nggak tekor.`;
       return `Aman kok, baru keluar ${spent} dan masih sisa ${safe}.${noteComment} Bawa santai aja hari ini.`;
@@ -188,9 +185,9 @@ const AFZ_SERVICES = {
     }
 
     if (isGoal)
-      return `Semangat! Tabungan konsermu udah ${rupiah(ctx.goalSaved)} dari ${rupiah(ctx.goalTarget)}. Dikit lagi tembus!`;
+      return `Semangat! Tabunganmu udah ${rupiah(ctx.goalSaved)} dari ${rupiah(ctx.goalTarget)}. Dikit lagi tembus!`;
     if (isTight)
-      return `Hati-hati ya Regan, sisa jatahmu tinggal ${safe} dari limit ${limit}.${noteComment} Tahan jajan dulu sampai besok yuk!`;
+      return `Hati-hati ya, sisa jatahmu tinggal ${safe} dari limit ${limit}.${noteComment} Tahan jajan dulu sampai besok yuk!`;
     return `Aman banget! Dari limit ${limit}, baru kepakai ${spent} dan sisa ${safe}.${noteComment} Masih aman buat jajan ringan!`;
   },
 
@@ -254,7 +251,7 @@ function showToast(msg) {
 }
 
 // ============================================================================
-// STATE & PERSISTENCE (With Daily Auto-Delete Chat & 7-Day BCA Timer)
+// STATE & PERSISTENCE (Blank Slate for Testing)
 // ============================================================================
 const DEFAULT_CHARACTERS = [
   {
@@ -262,8 +259,7 @@ const DEFAULT_CHARACTERS = [
     name: "Bestie Suportif",
     prompt:
       "Teman akrab Gen Z Jakarta yang suportif, hangat, dan bantu ngingetin batas jajan harian tanpa menggurui.",
-    greeting:
-      "Halo, Regan! Jajan hari ini masih terkendali. Mau cek sisa budget?",
+    greeting: "Halo! Jajan hari ini masih kosong. Mau cek sisa budget?",
   },
   {
     id: "pelatih",
@@ -271,128 +267,51 @@ const DEFAULT_CHARACTERS = [
     prompt:
       "Pelatih kebiasaan finansial harian yang tegas, singkat, dan fokus menjaga hardcap harian.",
     greeting:
-      "Regan, siap laporan! Kita jaga pengeluaran hari ini tetap di bawah batas.",
+      "Siap laporan! Kita jaga pengeluaran hari ini tetap di bawah batas.",
   },
   {
     id: "senpai",
     name: "Chill Senpai",
     prompt:
       "Kakak tingkat santai yang kasih sudut pandang realistis soal uang jajan dan target tabungan.",
-    greeting: "Yo, Regan. Santai aja, yuk cek sisa uang jajanmu hari ini.",
+    greeting: "Yo. Santai aja, yuk cek sisa uang jajanmu hari ini.",
   },
 ];
 
 const DEFAULT_STATE = {
-  limit: 50000,
-  spent: 18000,
-  saved: 14000,
-  goalSaved: 64000,
-  goalTarget: 100000,
-  goalDays: 18,
+  userName: "",
+  limit: 0,
+  spent: 0,
+  saved: 0,
+  goalTitle: "",
+  goalSaved: 0,
+  goalTarget: 0,
+  goalDays: 0,
   role: "Student",
   flow: "OUT",
   splitMode: "ai",
-  splitManualTotal: 75000,
-  splitTax: 6500,
-  activeQrisFriendId: "p-raka",
-  lastBcaImport: Date.now() - 6 * DAY_MS,
+  splitManualTotal: 0,
+  splitTax: 0,
+  activeQrisFriendId: "",
+  lastBcaImport: null,
   bcaReminderEnabled: true,
   splitPeople: [
     {
       id: "p-host",
       name: "Kamu (Host)",
-      initials: "R",
+      initials: "H",
       badge: "is-green",
       isHost: true,
       paid: true,
     },
-    {
-      id: "p-raka",
-      name: "Raka",
-      initials: "Rk",
-      badge: "is-teal",
-      isHost: false,
-      paid: true,
-    },
-    {
-      id: "p-dina",
-      name: "Dina",
-      initials: "D",
-      badge: "is-gold",
-      isHost: false,
-      paid: false,
-    },
   ],
-  splitItems: [
-    {
-      id: "item-1",
-      name: "Es Kopi Susu × 2",
-      price: 36000,
-      owners: ["p-host", "p-raka"],
-    },
-    {
-      id: "item-2",
-      name: "Roti Bakar Cokelat",
-      price: 24000,
-      owners: ["p-raka", "p-dina"],
-    },
-    { id: "item-3", name: "Air Mineral", price: 15000, owners: ["p-dina"] },
-  ],
-  transactions: [
-    {
-      id: "tx-1",
-      merchant: "Kopi Kenangan Rawamangun",
-      amount: 18000,
-      flow: "OUT",
-      source: "BCA",
-      date: todayDateStr(),
-      time: "14:04",
-      note: "Es kopi susu sebelum les",
-    },
-    {
-      id: "tx-2",
-      merchant: "Kantin Sekolah",
-      amount: 15000,
-      flow: "OUT",
-      source: "OCR",
-      date: "26/12/2026",
-      time: "12:10",
-      note: "Nasi ayam geprek + es teh",
-    },
-    {
-      id: "tx-3",
-      merchant: "Fotokopi Depan Sekolah",
-      amount: 6000,
-      flow: "OUT",
-      source: "MANUAL",
-      date: "25/12/2026",
-      time: "15:20",
-      note: "Print modul fisika",
-    },
-    {
-      id: "tx-4",
-      merchant: "Uang Saku Mingguan",
-      amount: 250000,
-      flow: "IN",
-      source: "BCA",
-      date: "22/12/2026",
-      time: "06:30",
-      note: "Transfer uang saku mingguan",
-    },
-  ],
+  splitItems: [],
+  transactions: [],
   characters: structuredClone(DEFAULT_CHARACTERS),
   activeCharacterId: "bestie",
   chatDate: todayDateStr(),
-  messages: [
-    {
-      who: "ai",
-      text: "Halo, Regan! Jajan hari ini baru Rp\u00a018.000 (Es kopi susu sebelum les) di Kopi Kenangan Rawamangun. Santai, masih aman.",
-    },
-  ],
-  limitLogs: [
-    { label: "Rabu lewat limit", detail: "Rp\u00a056.000" },
-    { label: "Limit naik 14 Des", detail: "Rp\u00a045.000 ke Rp\u00a050.000" },
-  ],
+  messages: [],
+  limitLogs: [],
   nextLimit: 0,
   pending: null,
   pendingMerge: null,
@@ -411,12 +330,8 @@ function loadState() {
 
     const today = todayDateStr();
     if (loaded.chatDate !== today) {
-      const char =
-        (loaded.characters || DEFAULT_CHARACTERS).find(
-          (c) => c.id === loaded.activeCharacterId,
-        ) || DEFAULT_CHARACTERS[0];
       loaded.chatDate = today;
-      loaded.messages = [{ who: "ai", text: char.greeting }];
+      loaded.messages = [];
     }
     return loaded;
   } catch {
@@ -436,39 +351,50 @@ const safeToSpend = () => Math.max(0, state.limit - state.spent);
 // 01 HOME: NUMBERS, MOOD, STREAK & GOAL
 // ============================================================================
 const MOODS = {
-  HAPPY: { line: "Jajanmu aman. Pertahankan!", pill: "ON TRACK" },
+  HAPPY: { line: "Siap mencatat transaksi.", pill: "READY" },
   NEUTRAL: { line: "Sisa menipis. Pelan-pelan.", pill: "MENIPIS" },
   SAD: { line: "Limit jebol. Atur lagi, yuk.", pill: "LEWAT" },
 };
 
 function setMood(mood) {
   $("#pane-pulse").dataset.mood = mood;
-  $(".mood-line").textContent = MOODS[mood].line;
-  $(".mood-pill").textContent = MOODS[mood].pill;
+  $(".mood-line").textContent =
+    state.limit > 0 || state.spent > 0 ? MOODS[mood].line : "";
+  $(".mood-pill").textContent =
+    state.limit > 0 || state.spent > 0 ? MOODS[mood].pill : "";
 }
 
 function refreshNumbers() {
-  const todayOk = state.spent <= state.limit;
-  const okCount = 5 + (todayOk ? 1 : 0);
-  const pct = Math.min(
-    100,
-    Math.round((state.goalSaved / state.goalTarget) * 100),
-  );
-  const dailyNeed = Math.max(
-    0,
-    Math.ceil(
-      (state.goalTarget - state.goalSaved) / Math.max(1, state.goalDays),
-    ),
-  );
+  const hasLimit = state.limit > 0;
+  const todayOk = !hasLimit || state.spent <= state.limit;
+  const okCount = hasLimit && todayOk ? 1 : 0;
+  const pct =
+    state.goalTarget > 0
+      ? Math.min(100, Math.round((state.goalSaved / state.goalTarget) * 100))
+      : 0;
+  const dailyNeed =
+    state.goalTarget > 0
+      ? Math.max(
+          0,
+          Math.ceil(
+            (state.goalTarget - state.goalSaved) / Math.max(1, state.goalDays),
+          ),
+        )
+      : 0;
+
+  $("#greeting-name").textContent = state.userName
+    ? `Halo, ${state.userName}`
+    : "Halo";
+  $("#goal-title").textContent = state.goalTitle || "Target Tabungan";
 
   const text = {
-    "safe-short": short(safeToSpend()),
-    "limit-short": short(state.limit),
+    "safe-short": hasLimit ? short(safeToSpend()) : rupiah(0),
+    "limit-short": hasLimit ? short(state.limit) : rupiah(0),
     limit: rupiah(state.limit),
     spent: rupiah(state.spent),
-    saved: "+" + rupiah(state.saved),
-    "streak-ratio": `${okCount}/7 aman`,
-    "streak-num": `${okCount}/7`,
+    saved: (state.saved > 0 ? "+" : "") + rupiah(state.saved),
+    "streak-ratio": hasLimit ? `${okCount}/7 aman` : "0/7 aman",
+    "streak-num": hasLimit ? `${okCount}/7` : "0/7",
     "goal-days": String(state.goalDays),
     "goal-saved": rupiah(state.goalSaved),
     "goal-target": rupiah(state.goalTarget),
@@ -481,38 +407,39 @@ function refreshNumbers() {
   });
   $("#goal-fill").style.width = pct + "%";
   $("#goal-track").setAttribute("aria-valuenow", pct);
-  $("#today-streak").classList.toggle("day-over", !todayOk);
+  $("#today-streak").classList.toggle("day-over", hasLimit && !todayOk);
 
   const isParent = state.role === "Parent";
   $("#wali-lock-title").textContent = isParent ? "Unlocked" : "Locked";
   $("#wali-lock-sub").textContent = isParent ? "Mode Parent" : "Mode Student";
 
-  setMood(
-    !todayOk || safeToSpend() === 0
-      ? "SAD"
-      : safeToSpend() < 15000
-        ? "NEUTRAL"
-        : "HAPPY",
-  );
+  if (hasLimit && (!todayOk || safeToSpend() === 0)) setMood("SAD");
+  else if (hasLimit && safeToSpend() < 15000) setMood("NEUTRAL");
+  else setMood("HAPPY");
 }
 
 $(".vibe-banner").addEventListener("click", () => {
   const names = Object.keys(MOODS);
-  setMood(
-    names[(names.indexOf($("#pane-pulse").dataset.mood) + 1) % names.length],
-  );
+  const next =
+    names[(names.indexOf($("#pane-pulse").dataset.mood) + 1) % names.length];
+  $("#pane-pulse").dataset.mood = next;
+  $(".mood-line").textContent = MOODS[next].line;
+  $(".mood-pill").textContent = MOODS[next].pill;
 });
 
 $("#goal-boost").addEventListener("click", () => {
-  if (state.goalSaved >= state.goalTarget) {
-    showToast("Target konser sudah 100% tercapai!");
+  if (state.goalTarget > 0 && state.goalSaved >= state.goalTarget) {
+    showToast("Target tabungan sudah 100% tercapai!");
     return;
   }
-  state.goalSaved = Math.min(state.goalTarget, state.goalSaved + 5000);
+  state.goalSaved =
+    state.goalTarget > 0
+      ? Math.min(state.goalTarget, state.goalSaved + 5000)
+      : state.goalSaved + 5000;
   state.saved += 5000;
   saveState();
   refreshNumbers();
-  showToast("+Rp 5.000 masuk ke tabungan konser");
+  showToast("+Rp 5.000 masuk ke tabungan");
 });
 
 // ============================================================================
@@ -624,6 +551,16 @@ document.addEventListener("keydown", (event) => {
 // 02 TRACKER: NOTES, DETAIL DRAWER, OCR UPLOAD & BCA MUTASI VAULT + 7-DAY REMINDER
 // ============================================================================
 function updateBcaReminderUI() {
+  $("#toggle-bca-notif").textContent =
+    `Notif 7 Hari: ${state.bcaReminderEnabled ? "ON" : "OFF"}`;
+  const banner = $("#home-bca-banner");
+
+  if (!state.lastBcaImport) {
+    $("#tracker-bca-status").textContent = "Belum ada mutasi BCA";
+    banner.hidden = true;
+    return;
+  }
+
   const daysElapsed = Math.max(
     0,
     Math.floor((Date.now() - state.lastBcaImport) / DAY_MS),
@@ -635,10 +572,7 @@ function updateBcaReminderUI() {
   $("#tracker-bca-status").textContent = isOverdue
     ? `Lewat ${daysElapsed} hari! Segera kirim mutasi BCA`
     : `Update BCA: ${daysElapsed} hari lalu (sisa ${daysLeft} hari)`;
-  $("#toggle-bca-notif").textContent =
-    `Notif 7 Hari: ${state.bcaReminderEnabled ? "ON" : "OFF"}`;
 
-  const banner = $("#home-bca-banner");
   banner.hidden = !isDueSoon;
   banner.classList.toggle("is-overdue", isOverdue);
 
@@ -705,7 +639,9 @@ function renderFeed() {
       (tx.flow === "IN" ? "+" : "-") + rupiah(tx.amount);
     list.append(li);
   });
-  $("#feed-count").textContent = `${state.transactions.length} catatan`;
+  $("#feed-count").textContent = state.transactions.length
+    ? `${state.transactions.length} catatan`
+    : "";
 }
 
 $("#feed-list").addEventListener("click", (event) => {
@@ -969,7 +905,7 @@ $("#manual-entry").addEventListener("submit", (event) => {
     $("#manual-entry").reset();
     showToast("Catatan tersimpan");
   };
-  if (flow === "OUT" && state.spent + amount > state.limit)
+  if (flow === "OUT" && state.limit > 0 && state.spent + amount > state.limit)
     askOverride(amount, save);
   else save();
 });
@@ -990,7 +926,9 @@ function calculateSplitBreakdown() {
   const people = state.splitPeople;
 
   if (state.splitMode === "manual") {
-    const shareEach = Math.round(state.splitManualTotal / people.length);
+    const shareEach = people.length
+      ? Math.round(state.splitManualTotal / people.length)
+      : 0;
     return {
       grandTotal: state.splitManualTotal,
       rows: people.map((p) => ({
@@ -1069,7 +1007,7 @@ function renderSplit() {
   const paidFriends = friendsOnly.filter((r) => r.paid).length;
   const paidPct = friendsOnly.length
     ? Math.round((paidFriends / friendsOnly.length) * 100)
-    : 100;
+    : 0;
 
   $("#split-total-display").textContent = rupiah(grandTotal);
   $("#split-count-label").textContent =
@@ -1123,12 +1061,13 @@ function renderSplit() {
     editor.append(row);
   });
 
+  const tabsWrap = $("#qris-friend-tabs");
+  tabsWrap.innerHTML = "";
+
   if (friendsOnly.length) {
     if (!friendsOnly.some((f) => f.id === state.activeQrisFriendId)) {
       state.activeQrisFriendId = friendsOnly[0].id;
     }
-    const tabsWrap = $("#qris-friend-tabs");
-    tabsWrap.innerHTML = "";
     friendsOnly.forEach((f) => {
       const btn = document.createElement("button");
       btn.type = "button";
@@ -1159,6 +1098,13 @@ function renderSplit() {
       ? `Simulasi ${nextUnpaid.name} Bayar`
       : "Semua Teman Lunas";
     $("#remind-btn").disabled = !nextUnpaid;
+  } else {
+    $("#qris-target-name").textContent = "";
+    $("#qris-target-amt").textContent = "";
+    $("#qris-order-tag").textContent = "";
+    $("#dynamic-qris-wrap").innerHTML = "";
+    $("#remind-btn").textContent = "Tambah Teman Dulu";
+    $("#remind-btn").disabled = true;
   }
 }
 
@@ -1190,11 +1136,9 @@ $("#split-tax-input").addEventListener("input", (event) => {
 $("#split-total-input").addEventListener("input", (event) => {
   const n = digits(event.target.value);
   event.target.value = n ? rupiah(n) : "";
-  if (n >= 1000) {
-    state.splitManualTotal = n;
-    saveState();
-    renderSplit();
-  }
+  state.splitManualTotal = n;
+  saveState();
+  renderSplit();
 });
 
 $("#scan-split-btn").addEventListener("click", () =>
@@ -1206,14 +1150,15 @@ $("#split-ocr-file").addEventListener("change", async (event) => {
   showToast("AI sedang memisahkan item & pajak...");
   const parsed = await AFZ_SERVICES.parseSplitReceipt(file);
   const validIds = new Set(state.splitPeople.map((p) => p.id));
+  const fallbackId = state.splitPeople[0]?.id || "p-host";
   state.splitItems = parsed.items.map((it) => ({
     ...it,
     owners: it.owners.filter((id) => validIds.has(id)).length
       ? it.owners.filter((id) => validIds.has(id))
-      : ["p-host"],
+      : [fallbackId],
   }));
   state.splitTax = parsed.tax;
-  $("#split-tax-input").value = rupiah(parsed.tax);
+  $("#split-tax-input").value = parsed.tax ? rupiah(parsed.tax) : "";
   event.target.value = "";
   saveState();
   renderSplit();
@@ -1249,6 +1194,10 @@ $("#friend-form").addEventListener("submit", (event) => {
 
 $("#review-split-btn").addEventListener("click", () => {
   const { grandTotal, rows } = calculateSplitBreakdown();
+  if (rows.length <= 1) {
+    showToast("Tambah minimal 1 teman dulu");
+    return;
+  }
   $("#gate-02-title").textContent = `Buat QRIS untuk ${rows.length - 1} teman?`;
   $("#gate-02-total").textContent = rupiah(grandTotal);
   $("#gate-02-sub").textContent =
@@ -1367,9 +1316,8 @@ $("#marketplace-placeholder").addEventListener("click", () => {
 });
 
 $("#reset-chat-btn").addEventListener("click", () => {
-  const char = getActiveCharacter();
   state.chatDate = todayDateStr();
-  state.messages = [{ who: "ai", text: char.greeting }];
+  state.messages = [];
   saveState();
   renderChat();
   showToast("Chat hari ini di-reset");
@@ -1473,8 +1421,11 @@ $$(".pill-switch").forEach((box) => {
         : $('[aria-pressed="true"]', box).dataset.value;
   pick(box.dataset.switch, initial);
 });
-$("#limit-input").value = rupiah(state.limit);
-$("#split-tax-input").value = rupiah(state.splitTax);
+$("#limit-input").value = state.limit ? rupiah(state.limit) : "";
+$("#split-tax-input").value = state.splitTax ? rupiah(state.splitTax) : "";
+$("#split-total-input").value = state.splitManualTotal
+  ? rupiah(state.splitManualTotal)
+  : "";
 renderFeed();
 renderSplit();
 renderPersonas();

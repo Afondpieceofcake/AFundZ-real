@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  AFundZ working app prototype.
+  AFundZ working app prototype (Clean blank-slate build for testing).
   index.html = structure, styles.css = Ginkgo bento look & spring motion, app.js = state, math & parsers.
 -->
 <html lang="id">
@@ -98,8 +98,8 @@
               aria-label="Ganti mood maskot"
             >
               <span class="greeting">
-                <strong class="type-title">Halo, Regan</strong>
-                <span class="mood-line quiet">Jajanmu aman. Pertahankan!</span>
+                <strong class="type-title" id="greeting-name"></strong>
+                <span class="mood-line quiet"></span>
               </span>
               <svg class="mascot" viewBox="0 0 120 112" aria-hidden="true">
                 <g class="cat-tail">
@@ -122,37 +122,15 @@
             <div class="vault-box is-ink">
               <div class="spread">
                 <h2 class="type-title">Daily Safe-to-Spend</h2>
-                <span class="type-label quiet" data-show="streak-ratio"
-                  >6/7 aman</span
-                >
+                <span class="type-label quiet" data-show="streak-ratio"></span>
               </div>
               <ol class="streak-week">
-                <li class="day-ok">
-                  <i
-                    ><svg aria-label="aman"><use href="#check" /></svg></i
-                  >Sen
-                </li>
-                <li class="day-ok">
-                  <i
-                    ><svg aria-label="aman"><use href="#check" /></svg></i
-                  >Sel
-                </li>
-                <li class="day-over"><i aria-label="lewat limit">!</i>Rab</li>
-                <li class="day-ok">
-                  <i
-                    ><svg aria-label="aman"><use href="#check" /></svg></i
-                  >Kam
-                </li>
-                <li class="day-ok">
-                  <i
-                    ><svg aria-label="aman"><use href="#check" /></svg></i
-                  >Jum
-                </li>
-                <li class="day-ok">
-                  <i
-                    ><svg aria-label="aman"><use href="#check" /></svg></i
-                  >Sab
-                </li>
+                <li><i></i>Sen</li>
+                <li><i></i>Sel</li>
+                <li><i></i>Rab</li>
+                <li><i></i>Kam</li>
+                <li><i></i>Jum</li>
+                <li><i></i>Sab</li>
                 <li class="day-today" id="today-streak">
                   <i aria-label="hari ini"></i>Min
                 </li>
@@ -167,9 +145,9 @@
                   </g>
                 </svg>
                 <div>
-                  <span class="status-pill mood-pill">ON TRACK</span>
+                  <span class="status-pill mood-pill"></span>
                   <p class="type-label quiet">Active Savings:</p>
-                  <p data-show="saved">+Rp&nbsp;14.000</p>
+                  <p data-show="saved"></p>
                 </div>
               </div>
               <button
@@ -181,51 +159,47 @@
                   <use href="#ginkgo" />
                 </svg>
                 <span>
-                  <strong class="type-display" data-show="safe-short"
-                    >Rp&nbsp;32k</strong
-                  >
+                  <strong class="type-display" data-show="safe-short"></strong>
                   <span class="quiet">Safe-to-Spend hari ini</span>
                 </span>
                 <span class="status-pill is-gold"
-                  >Hardcap:
-                  <span data-show="limit-short">Rp&nbsp;50k</span></span
-                >
+                  >Hardcap: <span data-show="limit-short"></span
+                ></span>
               </button>
             </div>
 
             <div class="vault-box is-lined goal">
               <div class="spread">
-                <h2 class="type-title">Tiket Konser &amp; Merch</h2>
+                <h2 class="type-title" id="goal-title"></h2>
                 <span class="status-pill is-gold"
-                  ><span data-show="goal-days">18</span> Hari</span
+                  ><span data-show="goal-days"></span> Hari</span
                 >
               </div>
               <div
                 class="progress-track"
                 id="goal-track"
                 role="progressbar"
-                aria-valuenow="64"
+                aria-valuenow="0"
                 aria-valuemin="0"
                 aria-valuemax="100"
-                aria-label="Tiket Konser &amp; Merch"
+                aria-label="Target Tabungan"
               >
                 <span
                   class="progress-fill"
                   id="goal-fill"
-                  style="width: 64%"
+                  style="width: 0%"
                 ></span>
               </div>
               <div class="spread">
                 <span
-                  ><span data-show="goal-saved">Rp&nbsp;64.000</span> /
-                  <span data-show="goal-target">Rp&nbsp;100.000</span></span
-                >
-                <span data-show="goal-pct">64%</span>
+                  ><span data-show="goal-saved"></span> /
+                  <span data-show="goal-target"></span
+                ></span>
+                <span data-show="goal-pct"></span>
               </div>
               <div class="spread goal-foot">
                 <span class="type-label quiet"
-                  >Target:
-                  <span data-show="goal-daily">Rp&nbsp;2.000</span>/hari</span
+                  >Target: <span data-show="goal-daily"></span>/hari</span
                 >
                 <button type="button" class="mini-pill-btn" id="goal-boost">
                   + Nabung Rp&nbsp;5k
@@ -239,18 +213,14 @@
               hidden
             >
               <div class="spread">
-                <span class="status-pill is-ink-pill" id="home-bca-badge"
-                  >PENGINGAT 7 HARI</span
-                >
-                <span class="type-label" id="home-bca-days">Sisa 1 hari</span>
+                <span
+                  class="status-pill is-ink-pill"
+                  id="home-bca-badge"
+                ></span>
+                <span class="type-label" id="home-bca-days"></span>
               </div>
-              <p class="type-title" id="home-bca-title">
-                Kirim Mutasi BCA Minggu Ini
-              </p>
-              <p class="type-label" id="home-bca-desc">
-                Mutasi di m-BCA cuma bertahan 7 hari. Import sekarang biar
-                catatanmu nggak hilang.
-              </p>
+              <p class="type-title" id="home-bca-title"></p>
+              <p class="type-label" id="home-bca-desc"></p>
               <button type="button" class="tap-main" id="home-bca-action">
                 Import Mutasi Sekarang
               </button>
@@ -353,9 +323,7 @@
 
               <div class="bca-vault-box">
                 <div class="spread">
-                  <span class="type-label" id="tracker-bca-status"
-                    >Update BCA: 6 hari lalu</span
-                  >
+                  <span class="type-label" id="tracker-bca-status"></span>
                   <button
                     type="button"
                     class="mini-pill-btn is-outline-pill"
@@ -381,7 +349,7 @@
               <span class="type-label quiet"
                 >Ketuk transaksi untuk edit catatan &amp; waktu</span
               >
-              <span class="type-label quiet" id="feed-count">4 catatan</span>
+              <span class="type-label quiet" id="feed-count"></span>
             </div>
 
             <ul class="feed-list" id="feed-list"></ul>
@@ -424,24 +392,29 @@
                     d="M0 20A20 20 0 0 1 20 0H140c12 0 10 16 24 16H308a20 20 0 0 1 20 20V152a20 20 0 0 1-20 20H20A20 20 0 0 1 0 152Z"
                   />
                 </svg>
-                <strong class="type-display only-setup" id="split-total-display"
-                  >Rp&nbsp;81.500</strong
-                >
-                <strong class="type-display only-active" id="qris-pct-title"
-                  >50% Lunas</strong
-                >
+                <strong
+                  class="type-display only-setup"
+                  id="split-total-display"
+                ></strong>
+                <strong
+                  class="type-display only-active"
+                  id="qris-pct-title"
+                ></strong>
                 <p class="quiet only-setup split-note">
                   Itemized + pajak proporsional otomatis
                 </p>
-                <p class="quiet only-active" id="qris-paid-summary">
-                  1 dari 2 teman sudah bayar QRIS
-                </p>
+                <p class="quiet only-active" id="qris-paid-summary"></p>
                 <div class="progress-track">
-                  <span class="progress-fill" id="qris-progress-fill"></span>
+                  <span
+                    class="progress-fill"
+                    id="qris-progress-fill"
+                    style="width: 0%"
+                  ></span>
                 </div>
-                <p class="type-label quiet only-setup" id="split-count-label">
-                  Host dihitung tanpa QRIS
-                </p>
+                <p
+                  class="type-label quiet only-setup"
+                  id="split-count-label"
+                ></p>
               </div>
               <div id="split-people-list"></div>
             </div>
@@ -472,7 +445,8 @@
                 <input
                   class="entry-field tax-input"
                   id="split-tax-input"
-                  value="Rp 6.500"
+                  value=""
+                  placeholder="Rp 0"
                   inputmode="numeric"
                   autocomplete="off"
                   maxlength="10"
@@ -492,7 +466,8 @@
               <input
                 class="entry-field"
                 id="split-total-input"
-                value="Rp 75.000"
+                value=""
+                placeholder="Rp 0"
                 inputmode="numeric"
                 autocomplete="off"
                 maxlength="12"
@@ -532,18 +507,15 @@
                 aria-label="Kode QRIS unik per teman"
               ></div>
               <div>
-                <h2 class="type-title" id="qris-target-name">
-                  QRIS untuk Raka
-                </h2>
-                <p class="type-display qris-target-amt" id="qris-target-amt">
-                  Rp&nbsp;26.000
-                </p>
+                <h2 class="type-title" id="qris-target-name"></h2>
+                <p
+                  class="type-display qris-target-amt"
+                  id="qris-target-amt"
+                ></p>
                 <p class="type-label quiet">
                   Bayar via GoPay, OVO, DANA, ShopeePay, atau m-Banking
                 </p>
-                <span class="status-pill is-teal" id="qris-order-tag"
-                  >Midtrans QRIS</span
-                >
+                <span class="status-pill is-teal" id="qris-order-tag"></span>
               </div>
             </div>
           </div>
@@ -640,8 +612,7 @@
                   <path d="M0 24a24 24 0 0 1 48 0Z" />
                 </svg>
                 <p>
-                  <strong class="type-display" data-show="streak-num"
-                    >6/7</strong
+                  <strong class="type-display" data-show="streak-num"></strong
                   ><span class="type-label">On-Track</span>
                 </p>
               </div>
@@ -650,8 +621,7 @@
                   <use href="#halves" />
                 </svg>
                 <p>
-                  <strong class="type-title" data-show="limit-short"
-                    >Rp&nbsp;50k</strong
+                  <strong class="type-title" data-show="limit-short"></strong
                   ><span class="type-label">Limit</span>
                 </p>
               </div>
@@ -668,17 +638,15 @@
                   />
                 </svg>
                 <p>
-                  <strong class="type-title" id="wali-lock-title">Locked</strong
-                  ><span class="type-label" id="wali-lock-sub"
-                    >Mode Student</span
-                  >
+                  <strong class="type-title" id="wali-lock-title"></strong
+                  ><span class="type-label" id="wali-lock-sub"></span>
                 </p>
               </div>
             </div>
 
             <div class="vault-box is-ink guard">
               <div>
-                <h2 class="type-title">Pagar jajan Regan</h2>
+                <h2 class="type-title">Pagar jajan</h2>
                 <p class="quiet">
                   Limit baru berlaku setelah disetujui akun Parent.
                 </p>
@@ -713,7 +681,8 @@
                 <input
                   class="entry-field type-display"
                   id="limit-input"
-                  value="Rp 50.000"
+                  value=""
+                  placeholder="Rp 0"
                   inputmode="numeric"
                   autocomplete="off"
                   maxlength="12"
@@ -793,31 +762,27 @@
         <div class="compare-box">
           <div class="spread">
             <span class="status-pill is-teal">Mutasi BCA / API</span
-            ><span class="type-label quiet" id="merge-api-time">14:04</span>
+            ><span class="type-label quiet" id="merge-api-time"></span>
           </div>
           <div class="spread">
-            <span id="merge-api-name">Kopi Kenangan</span
-            ><strong class="type-title" id="merge-api-amt"
-              >Rp&nbsp;18.000</strong
-            >
+            <span id="merge-api-name"></span
+            ><strong class="type-title" id="merge-api-amt"></strong>
           </div>
           <hr />
           <div class="spread">
             <span class="status-pill is-gold">OCR Struk</span
-            ><span class="type-label quiet" id="merge-ocr-time">14:02</span>
+            ><span class="type-label quiet" id="merge-ocr-time"></span>
           </div>
           <div class="spread">
-            <span id="merge-ocr-name">KOPI KENANGAN</span
-            ><strong class="type-title" id="merge-ocr-amt"
-              >Rp&nbsp;18.000</strong
-            >
+            <span id="merge-ocr-name"></span
+            ><strong class="type-title" id="merge-ocr-amt"></strong>
           </div>
-          <p id="merge-score-text">MatchScore: 0.92</p>
+          <p id="merge-score-text"></p>
           <div class="progress-track">
             <span
               class="progress-fill"
               id="merge-score-bar"
-              style="width: 92%"
+              style="width: 0%"
             ></span>
           </div>
         </div>
@@ -848,10 +813,8 @@
         </p>
         <div class="compare-box">
           <div>
-            <strong class="type-display" id="gate-02-total"
-              >Rp&nbsp;81.500</strong
-            >
-            <p class="quiet" id="gate-02-sub">Termasuk pajak proporsional</p>
+            <strong class="type-display" id="gate-02-total"></strong>
+            <p class="quiet" id="gate-02-sub"></p>
           </div>
           <hr />
           <div id="gate-02-list" class="gate-split-list"></div>
@@ -877,24 +840,22 @@
       >
         <span class="status-pill is-amber">HUMAN-IN-THE-LOOP GATE</span>
         <h2 class="type-title" id="gate-03-title">
-          Daily Hardcap (<span data-show="limit">Rp&nbsp;50.000</span>)
-          terlewati
+          Daily Hardcap (<span data-show="limit"></span>) terlewati
         </h2>
         <p class="quiet">Tulis alasannya kalau memang darurat.</p>
         <div class="compare-box">
           <div>
-            <strong class="type-display" id="over-total">Rp&nbsp;63.000</strong
+            <strong class="type-display" id="over-total"></strong
             ><span class="status-pill is-alert"
-              >Lewat <span id="over-by">Rp&nbsp;13.000</span></span
-            >
+              >Lewat <span id="over-by"></span
+            ></span>
           </div>
           <hr />
           <div class="spread">
-            <span>Sudah jajan</span
-            ><span data-show="spent">Rp&nbsp;18.000</span>
+            <span>Sudah jajan</span><span data-show="spent"></span>
           </div>
           <div class="spread">
-            <span>Catatan baru</span><span id="over-new">Rp&nbsp;45.000</span>
+            <span>Catatan baru</span><span id="over-new"></span>
           </div>
         </div>
         <div class="reason-field">
@@ -929,20 +890,18 @@
       >
         <span class="status-pill is-amber">HUMAN-IN-THE-LOOP GATE</span>
         <h2 class="type-title" id="gate-04-title">Kunci limit harian baru?</h2>
-        <p class="quiet">Cuma akun wali yang bisa mengubah limit Regan.</p>
+        <p class="quiet">Cuma akun wali yang bisa mengubah limit.</p>
         <div class="compare-box">
           <div>
-            <strong class="type-display" id="limit-next">Rp&nbsp;60.000</strong>
+            <strong class="type-display" id="limit-next"></strong>
             <p class="quiet">
-              Sebelumnya <span data-show="limit">Rp&nbsp;50.000</span> per hari
+              Sebelumnya <span data-show="limit"></span> per hari
             </p>
           </div>
           <hr />
           <div class="spread">
             <span>Wajib: PARENT</span
-            ><span class="status-pill is-green" id="role-check"
-              >Peran cocok</span
-            >
+            ><span class="status-pill is-green" id="role-check"></span>
           </div>
         </div>
         <div class="gate-taps">
@@ -1020,7 +979,7 @@
       >
         <span class="status-pill is-gold">DETAIL TRANSAKSI</span>
         <h2 class="type-title" id="gate-tx-title">Catatan &amp; Waktu</h2>
-        <p class="quiet" id="tx-detail-header">Kopi Kenangan • -Rp 18.000</p>
+        <p class="quiet" id="tx-detail-header"></p>
         <div class="reason-field">
           <label class="type-label" for="tx-note-input"
             >Catatan (apa yang dibeli?)</label
@@ -1038,7 +997,7 @@
             <input
               class="entry-field"
               id="tx-date-input"
-              placeholder="27/12/2026"
+              placeholder="DD/MM/YYYY"
               maxlength="20"
             />
           </div>
@@ -1047,7 +1006,7 @@
             <input
               class="entry-field"
               id="tx-time-input"
-              placeholder="14:04"
+              placeholder="HH:MM"
               maxlength="10"
             />
           </div>
@@ -1102,7 +1061,7 @@
           <input
             class="entry-field"
             id="char-greet-input"
-            placeholder="Misal: Hoi Regan, laporan kas hari ini!"
+            placeholder="Misal: Hoi, laporan kas hari ini!"
             maxlength="120"
             required
           />
