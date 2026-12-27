@@ -1,430 +1,1119 @@
-<!DOCTYPE html>
+<!doctype html>
 <!--
   AFundZ working app prototype.
   index.html = structure, styles.css = Ginkgo bento look & spring motion, app.js = state, math & parsers.
 -->
 <html lang="id">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <title>AFundZ</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <title>AFundZ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <svg width="0" height="0" aria-hidden="true" class="shape-store">
+      <symbol id="ginkgo" viewBox="0 0 20 18">
+        <path
+          d="M9 18 9.2 13.5C8 10.5 4.5 8.5 0 8 0 3 4 0 9 0l1 5.5L11 0c5 0 9 3 9 8-4.5.5-8 2.5-9.2 5.5L11 18Z"
+        />
+      </symbol>
+      <symbol id="receipt" viewBox="0 0 16 18">
+        <path
+          fill-rule="evenodd"
+          d="M0 0h16v18l-4-3-4 3-4-3-4 3ZM4 4v2h8V4ZM4 8v2h5V8Z"
+        />
+      </symbol>
+      <symbol id="halves" viewBox="0 0 19 18">
+        <path d="M8 0v16A8 8 0 0 1 8 0ZM11 2a8 8 0 0 1 0 16Z" />
+      </symbol>
+      <symbol id="family" viewBox="0 0 22 18">
+        <circle cx="7" cy="4" r="4" />
+        <path d="M0 18a7 9 0 0 1 14 0Z" />
+        <circle cx="17" cy="9" r="2.5" />
+        <path d="M15 18a3.5 5 0 0 1 7 0Z" />
+      </symbol>
+      <symbol id="check" viewBox="0 0 11 8">
+        <path
+          d="m1 4 3 3 6-6"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="cat-head" viewBox="0 0 96 76" overflow="visible"></symbol>
+    </svg>
 
-<svg width="0" height="0" aria-hidden="true" class="shape-store">
-  <symbol id="ginkgo" viewBox="0 0 20 18"><path d="M9 18 9.2 13.5C8 10.5 4.5 8.5 0 8 0 3 4 0 9 0l1 5.5L11 0c5 0 9 3 9 8-4.5.5-8 2.5-9.2 5.5L11 18Z"/></symbol>
-  <symbol id="receipt" viewBox="0 0 16 18"><path fill-rule="evenodd" d="M0 0h16v18l-4-3-4 3-4-3-4 3ZM4 4v2h8V4ZM4 8v2h5V8Z"/></symbol>
-  <symbol id="halves" viewBox="0 0 19 18"><path d="M8 0v16A8 8 0 0 1 8 0ZM11 2a8 8 0 0 1 0 16Z"/></symbol>
-  <symbol id="family" viewBox="0 0 22 18"><circle cx="7" cy="4" r="4"/><path d="M0 18a7 9 0 0 1 14 0Z"/><circle cx="17" cy="9" r="2.5"/><path d="M15 18a3.5 5 0 0 1 7 0Z"/></symbol>
-  <symbol id="check" viewBox="0 0 11 8"><path d="m1 4 3 3 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="cat-head" viewBox="0 0 96 76" overflow="visible"></symbol>
-</svg>
-
-<div class="afz-frame">
-
-  <header class="strip-top">
-    <div class="wordmark"><svg class="brand-leaf" aria-hidden="true"><use href="#ginkgo"/></svg>AFundZ</div>
-    <div class="pill-switch role-toggle" data-switch="role" role="group" aria-label="Peran">
-      <span class="capsule"></span>
-      <button type="button" aria-pressed="true" data-value="Student">Student</button>
-      <button type="button" aria-pressed="false" data-value="Parent">Parent</button>
-    </div>
-  </header>
-
-  <div class="toast-pill" id="toast-pill" role="status" aria-live="polite"></div>
-
-  <main class="pane-stage">
-
-    <!-- ============ 01 Home ============ -->
-    <section id="pane-pulse" class="pane is-open" data-mood="HAPPY" aria-label="Home">
-      <div class="deck-area">
-        <button type="button" class="vibe-banner" aria-label="Ganti mood maskot">
-          <span class="greeting">
-            <strong class="type-title">Halo, Regan</strong>
-            <span class="mood-line quiet">Jajanmu aman. Pertahankan!</span>
-          </span>
-          <svg class="mascot" viewBox="0 0 120 112" aria-hidden="true">
-            <g class="cat-tail"><path class="cat-leaf" d="M97.500 103l.3-6.700C96 91.800 90.800 88.800 84 88 84 80.500 90 76 97.500 76l1.500 8.300 1.500-8.300C108 76 114 80.500 114 88c-6.800.8-12 3.800-13.800 8.300l.3 6.700Z"/></g>
-            <path class="cat-ink" d="M26 110a34 34 0 0 1 68 0Z"/>
-            <path class="cat-fur" d="M36 110a8 8 0 0 1 16 0ZM68 110a8 8 0 0 1 16 0Z"/>
-            <g class="cat-tilt"><use href="#cat-head" x="12" y="2" width="96" height="76"/></g>
-          </svg>
-        </button>
-
-        <div class="vault-box is-ink">
-          <div class="spread"><h2 class="type-title">Daily Safe-to-Spend</h2><span class="type-label quiet" data-show="streak-ratio">6/7 aman</span></div>
-          <ol class="streak-week">
-            <li class="day-ok"><i><svg aria-label="aman"><use href="#check"/></svg></i>Sen</li>
-            <li class="day-ok"><i><svg aria-label="aman"><use href="#check"/></svg></i>Sel</li>
-            <li class="day-over"><i aria-label="lewat limit">!</i>Rab</li>
-            <li class="day-ok"><i><svg aria-label="aman"><use href="#check"/></svg></i>Kam</li>
-            <li class="day-ok"><i><svg aria-label="aman"><use href="#check"/></svg></i>Jum</li>
-            <li class="day-ok"><i><svg aria-label="aman"><use href="#check"/></svg></i>Sab</li>
-            <li class="day-today" id="today-streak"><i aria-label="hari ini"></i>Min</li>
-          </ol>
+    <div class="afz-frame">
+      <header class="strip-top">
+        <div class="wordmark">
+          <svg class="brand-leaf" aria-hidden="true"><use href="#ginkgo" /></svg
+          >AFundZ
         </div>
+        <div
+          class="pill-switch role-toggle"
+          data-switch="role"
+          role="group"
+          aria-label="Peran"
+        >
+          <span class="capsule"></span>
+          <button type="button" aria-pressed="true" data-value="Student">
+            Student
+          </button>
+          <button type="button" aria-pressed="false" data-value="Parent">
+            Parent
+          </button>
+        </div>
+      </header>
 
-        <div class="bento-row">
-          <div class="vault-box is-meadow savings-tile">
-            <svg class="mascot-face" viewBox="0 0 96 76" aria-hidden="true"><g class="cat-tilt"><use href="#cat-head" width="96" height="76"/></g></svg>
-            <div>
-              <span class="status-pill mood-pill">ON TRACK</span>
-              <p class="type-label quiet">Active Savings:</p>
-              <p data-show="saved">+Rp&nbsp;14.000</p>
+      <div
+        class="toast-pill"
+        id="toast-pill"
+        role="status"
+        aria-live="polite"
+      ></div>
+
+      <main class="pane-stage">
+        <!-- ============ 01 Home ============ -->
+        <section
+          id="pane-pulse"
+          class="pane is-open"
+          data-mood="HAPPY"
+          aria-label="Home"
+        >
+          <div class="deck-area">
+            <button
+              type="button"
+              class="vibe-banner"
+              aria-label="Ganti mood maskot"
+            >
+              <span class="greeting">
+                <strong class="type-title">Halo, Regan</strong>
+                <span class="mood-line quiet">Jajanmu aman. Pertahankan!</span>
+              </span>
+              <svg class="mascot" viewBox="0 0 120 112" aria-hidden="true">
+                <g class="cat-tail">
+                  <path
+                    class="cat-leaf"
+                    d="M97.500 103l.3-6.700C96 91.800 90.800 88.800 84 88 84 80.500 90 76 97.500 76l1.500 8.300 1.500-8.300C108 76 114 80.500 114 88c-6.800.8-12 3.800-13.800 8.300l.3 6.700Z"
+                  />
+                </g>
+                <path class="cat-ink" d="M26 110a34 34 0 0 1 68 0Z" />
+                <path
+                  class="cat-fur"
+                  d="M36 110a8 8 0 0 1 16 0ZM68 110a8 8 0 0 1 16 0Z"
+                />
+                <g class="cat-tilt">
+                  <use href="#cat-head" x="12" y="2" width="96" height="76" />
+                </g>
+              </svg>
+            </button>
+
+            <div class="vault-box is-ink">
+              <div class="spread">
+                <h2 class="type-title">Daily Safe-to-Spend</h2>
+                <span class="type-label quiet" data-show="streak-ratio"
+                  >6/7 aman</span
+                >
+              </div>
+              <ol class="streak-week">
+                <li class="day-ok">
+                  <i
+                    ><svg aria-label="aman"><use href="#check" /></svg></i
+                  >Sen
+                </li>
+                <li class="day-ok">
+                  <i
+                    ><svg aria-label="aman"><use href="#check" /></svg></i
+                  >Sel
+                </li>
+                <li class="day-over"><i aria-label="lewat limit">!</i>Rab</li>
+                <li class="day-ok">
+                  <i
+                    ><svg aria-label="aman"><use href="#check" /></svg></i
+                  >Kam
+                </li>
+                <li class="day-ok">
+                  <i
+                    ><svg aria-label="aman"><use href="#check" /></svg></i
+                  >Jum
+                </li>
+                <li class="day-ok">
+                  <i
+                    ><svg aria-label="aman"><use href="#check" /></svg></i
+                  >Sab
+                </li>
+                <li class="day-today" id="today-streak">
+                  <i aria-label="hari ini"></i>Min
+                </li>
+              </ol>
+            </div>
+
+            <div class="bento-row">
+              <div class="vault-box is-meadow savings-tile">
+                <svg class="mascot-face" viewBox="0 0 96 76" aria-hidden="true">
+                  <g class="cat-tilt">
+                    <use href="#cat-head" width="96" height="76" />
+                  </g>
+                </svg>
+                <div>
+                  <span class="status-pill mood-pill">ON TRACK</span>
+                  <p class="type-label quiet">Active Savings:</p>
+                  <p data-show="saved">+Rp&nbsp;14.000</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                class="vault-box is-ink safe-tile"
+                data-goto="pane-buddy"
+              >
+                <svg class="ginkgo-badge" aria-hidden="true">
+                  <use href="#ginkgo" />
+                </svg>
+                <span>
+                  <strong class="type-display" data-show="safe-short"
+                    >Rp&nbsp;32k</strong
+                  >
+                  <span class="quiet">Safe-to-Spend hari ini</span>
+                </span>
+                <span class="status-pill is-gold"
+                  >Hardcap:
+                  <span data-show="limit-short">Rp&nbsp;50k</span></span
+                >
+              </button>
+            </div>
+
+            <div class="vault-box is-lined goal">
+              <div class="spread">
+                <h2 class="type-title">Tiket Konser &amp; Merch</h2>
+                <span class="status-pill is-gold"
+                  ><span data-show="goal-days">18</span> Hari</span
+                >
+              </div>
+              <div
+                class="progress-track"
+                id="goal-track"
+                role="progressbar"
+                aria-valuenow="64"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-label="Tiket Konser &amp; Merch"
+              >
+                <span
+                  class="progress-fill"
+                  id="goal-fill"
+                  style="width: 64%"
+                ></span>
+              </div>
+              <div class="spread">
+                <span
+                  ><span data-show="goal-saved">Rp&nbsp;64.000</span> /
+                  <span data-show="goal-target">Rp&nbsp;100.000</span></span
+                >
+                <span data-show="goal-pct">64%</span>
+              </div>
+              <div class="spread goal-foot">
+                <span class="type-label quiet"
+                  >Target:
+                  <span data-show="goal-daily">Rp&nbsp;2.000</span>/hari</span
+                >
+                <button type="button" class="mini-pill-btn" id="goal-boost">
+                  + Nabung Rp&nbsp;5k
+                </button>
+              </div>
+            </div>
+
+            <div
+              class="vault-box bca-reminder-banner"
+              id="home-bca-banner"
+              hidden
+            >
+              <div class="spread">
+                <span class="status-pill is-ink-pill" id="home-bca-badge"
+                  >PENGINGAT 7 HARI</span
+                >
+                <span class="type-label" id="home-bca-days">Sisa 1 hari</span>
+              </div>
+              <p class="type-title" id="home-bca-title">
+                Kirim Mutasi BCA Minggu Ini
+              </p>
+              <p class="type-label" id="home-bca-desc">
+                Mutasi di m-BCA cuma bertahan 7 hari. Import sekarang biar
+                catatanmu nggak hilang.
+              </p>
+              <button type="button" class="tap-main" id="home-bca-action">
+                Import Mutasi Sekarang
+              </button>
+            </div>
+
+            <div class="tap-stack">
+              <button type="button" class="tap-main" data-goto="pane-struk">
+                + Catat Jajan
+              </button>
+              <button type="button" class="tap-ghost" id="test-hardcap">
+                Uji Hardcap
+              </button>
             </div>
           </div>
-          <button type="button" class="vault-box is-ink safe-tile" data-goto="pane-buddy">
-            <svg class="ginkgo-badge" aria-hidden="true"><use href="#ginkgo"/></svg>
-            <span>
-              <strong class="type-display" data-show="safe-short">Rp&nbsp;32k</strong>
-              <span class="quiet">Safe-to-Spend hari ini</span>
-            </span>
-            <span class="status-pill is-gold">Hardcap: <span data-show="limit-short">Rp&nbsp;50k</span></span>
-          </button>
-        </div>
+        </section>
 
-        <div class="vault-box is-lined goal">
-          <div class="spread">
-            <h2 class="type-title">Tiket Konser &amp; Merch</h2>
-            <span class="status-pill is-gold"><span data-show="goal-days">18</span> Hari</span>
-          </div>
-          <div class="progress-track" id="goal-track" role="progressbar" aria-valuenow="64" aria-valuemin="0" aria-valuemax="100" aria-label="Tiket Konser &amp; Merch">
-            <span class="progress-fill" id="goal-fill" style="width: 64%"></span>
-          </div>
-          <div class="spread">
-            <span><span data-show="goal-saved">Rp&nbsp;64.000</span> / <span data-show="goal-target">Rp&nbsp;100.000</span></span>
-            <span data-show="goal-pct">64%</span>
-          </div>
-          <div class="spread goal-foot">
-            <span class="type-label quiet">Target: <span data-show="goal-daily">Rp&nbsp;2.000</span>/hari</span>
-            <button type="button" class="mini-pill-btn" id="goal-boost">+ Nabung Rp&nbsp;5k</button>
-          </div>
-        </div>
-
-        <div class="vault-box bca-reminder-banner" id="home-bca-banner" hidden>
-          <div class="spread">
-            <span class="status-pill is-ink-pill" id="home-bca-badge">PENGINGAT 7 HARI</span>
-            <span class="type-label" id="home-bca-days">Sisa 1 hari</span>
-          </div>
-          <p class="type-title" id="home-bca-title">Kirim Mutasi BCA Minggu Ini</p>
-          <p class="type-label" id="home-bca-desc">Mutasi di m-BCA cuma bertahan 7 hari. Import sekarang biar catatanmu nggak hilang.</p>
-          <button type="button" class="tap-main" id="home-bca-action">Import Mutasi Sekarang</button>
-        </div>
-
-        <div class="tap-stack">
-          <button type="button" class="tap-main" data-goto="pane-struk">+ Catat Jajan</button>
-          <button type="button" class="tap-ghost" id="test-hardcap">Uji Hardcap</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ 02 Tracker + BCA Mutasi Vault + Notes ============ -->
-    <section id="pane-struk" class="pane" aria-label="Tracker" inert>
-      <div class="deck-area">
-        <div class="pill-switch" data-switch="feed" role="group" aria-label="Saring transaksi">
-          <span class="capsule"></span>
-          <button type="button" aria-pressed="true" data-value="all">Semua</button>
-          <button type="button" aria-pressed="false" data-value="auto">BCA / OCR</button>
-        </div>
-
-        <div class="vault-box is-meadow">
-          <input type="file" id="ocr-file" accept="image/*" hidden>
-          <button type="button" class="scan-drop" id="ocr-trigger">
-            <svg viewBox="0 0 56 56" aria-hidden="true"><use class="scan-paper" href="#receipt" x="8" width="40" height="45"/><path class="scan-bowl" d="M0 32h56a28 24 0 0 1-56 0Z"/></svg>
-            <span>
-              <strong class="type-title">Scan Struk OCR</strong>
-              <span class="type-label quiet" id="ocr-status">Foto struk untuk isi otomatis</span>
-            </span>
-          </button>
-
-          <form class="manual-entry" id="manual-entry">
-            <input class="entry-field" id="entry-merchant" placeholder="Merchant" aria-label="Merchant" autocomplete="off" maxlength="40" required>
-            <input class="entry-field" id="entry-amount" placeholder="Rp" aria-label="Nominal rupiah" inputmode="numeric" autocomplete="off" maxlength="11" required>
-            <input class="entry-field entry-note-full" id="entry-note" placeholder="Catatan: beli apa? (opsional)" aria-label="Catatan transaksi" autocomplete="off" maxlength="80">
-            <div class="pill-switch flow-toggle" data-switch="flow" role="group" aria-label="Arah uang">
+        <!-- ============ 02 Tracker + BCA Mutasi Vault + Notes ============ -->
+        <section id="pane-struk" class="pane" aria-label="Tracker" inert>
+          <div class="deck-area">
+            <div
+              class="pill-switch"
+              data-switch="feed"
+              role="group"
+              aria-label="Saring transaksi"
+            >
               <span class="capsule"></span>
-              <button type="button" aria-pressed="true" data-value="OUT">OUT</button>
-              <button type="button" aria-pressed="false" data-value="IN">IN</button>
+              <button type="button" aria-pressed="true" data-value="all">
+                Semua
+              </button>
+              <button type="button" aria-pressed="false" data-value="auto">
+                BCA / OCR
+              </button>
             </div>
-            <button type="submit" class="tap-main">Simpan</button>
-          </form>
 
-          <div class="bca-vault-box">
+            <div class="vault-box is-meadow">
+              <input type="file" id="ocr-file" accept="image/*" hidden />
+              <button type="button" class="scan-drop" id="ocr-trigger">
+                <svg viewBox="0 0 56 56" aria-hidden="true">
+                  <use
+                    class="scan-paper"
+                    href="#receipt"
+                    x="8"
+                    width="40"
+                    height="45"
+                  />
+                  <path class="scan-bowl" d="M0 32h56a28 24 0 0 1-56 0Z" />
+                </svg>
+                <span>
+                  <strong class="type-title">Scan Struk OCR</strong>
+                  <span class="type-label quiet" id="ocr-status"
+                    >Foto struk untuk isi otomatis</span
+                  >
+                </span>
+              </button>
+
+              <form class="manual-entry" id="manual-entry">
+                <input
+                  class="entry-field"
+                  id="entry-merchant"
+                  placeholder="Merchant"
+                  aria-label="Merchant"
+                  autocomplete="off"
+                  maxlength="40"
+                  required
+                />
+                <input
+                  class="entry-field"
+                  id="entry-amount"
+                  placeholder="Rp"
+                  aria-label="Nominal rupiah"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  maxlength="11"
+                  required
+                />
+                <input
+                  class="entry-field entry-note-full"
+                  id="entry-note"
+                  placeholder="Catatan: beli apa? (opsional)"
+                  aria-label="Catatan transaksi"
+                  autocomplete="off"
+                  maxlength="80"
+                />
+                <div
+                  class="pill-switch flow-toggle"
+                  data-switch="flow"
+                  role="group"
+                  aria-label="Arah uang"
+                >
+                  <span class="capsule"></span>
+                  <button type="button" aria-pressed="true" data-value="OUT">
+                    OUT
+                  </button>
+                  <button type="button" aria-pressed="false" data-value="IN">
+                    IN
+                  </button>
+                </div>
+                <button type="submit" class="tap-main">Simpan</button>
+              </form>
+
+              <div class="bca-vault-box">
+                <div class="spread">
+                  <span class="type-label" id="tracker-bca-status"
+                    >Update BCA: 6 hari lalu</span
+                  >
+                  <button
+                    type="button"
+                    class="mini-pill-btn is-outline-pill"
+                    id="toggle-bca-notif"
+                  >
+                    Notif 7 Hari: ON
+                  </button>
+                </div>
+                <button type="button" class="tap-ghost" id="open-bca-import">
+                  Import Mutasi BCA (Arsip &gt;7 Hari)
+                </button>
+                <button
+                  type="button"
+                  class="type-label link-btn"
+                  id="sim-7days-btn"
+                >
+                  Simulasi lewat 7 hari (uji pengingat)
+                </button>
+              </div>
+            </div>
+
             <div class="spread">
-              <span class="type-label" id="tracker-bca-status">Update BCA: 6 hari lalu</span>
-              <button type="button" class="mini-pill-btn is-outline-pill" id="toggle-bca-notif">Notif 7 Hari: ON</button>
+              <span class="type-label quiet"
+                >Ketuk transaksi untuk edit catatan &amp; waktu</span
+              >
+              <span class="type-label quiet" id="feed-count">4 catatan</span>
             </div>
-            <button type="button" class="tap-ghost" id="open-bca-import">Import Mutasi BCA (Arsip &gt;7 Hari)</button>
-            <button type="button" class="type-label link-btn" id="sim-7days-btn">Simulasi lewat 7 hari (uji pengingat)</button>
+
+            <ul class="feed-list" id="feed-list"></ul>
           </div>
-        </div>
+        </section>
 
-        <div class="spread">
-          <span class="type-label quiet">Ketuk transaksi untuk edit catatan &amp; waktu</span>
-          <span class="type-label quiet" id="feed-count">4 catatan</span>
-        </div>
+        <!-- ============ 03 Itemized AI Split QRIS ============ -->
+        <section
+          id="pane-patungan"
+          class="pane"
+          data-stage="setup"
+          aria-label="Split QRIS"
+          inert
+        >
+          <div class="deck-area">
+            <div
+              class="pill-switch"
+              data-switch="split"
+              role="group"
+              aria-label="Cara bagi tagihan"
+            >
+              <span class="capsule"></span>
+              <button type="button" aria-pressed="true" data-value="ai">
+                AI Receipt Item
+              </button>
+              <button type="button" aria-pressed="false" data-value="manual">
+                Manual Rata
+              </button>
+            </div>
 
-        <ul class="feed-list" id="feed-list"></ul>
-      </div>
-    </section>
+            <div class="folder-stack" id="folder-stack">
+              <div class="folder-total">
+                <svg
+                  class="folder-shape"
+                  viewBox="0 0 328 172"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M0 20A20 20 0 0 1 20 0H140c12 0 10 16 24 16H308a20 20 0 0 1 20 20V152a20 20 0 0 1-20 20H20A20 20 0 0 1 0 152Z"
+                  />
+                </svg>
+                <strong class="type-display only-setup" id="split-total-display"
+                  >Rp&nbsp;81.500</strong
+                >
+                <strong class="type-display only-active" id="qris-pct-title"
+                  >50% Lunas</strong
+                >
+                <p class="quiet only-setup split-note">
+                  Itemized + pajak proporsional otomatis
+                </p>
+                <p class="quiet only-active" id="qris-paid-summary">
+                  1 dari 2 teman sudah bayar QRIS
+                </p>
+                <div class="progress-track">
+                  <span class="progress-fill" id="qris-progress-fill"></span>
+                </div>
+                <p class="type-label quiet only-setup" id="split-count-label">
+                  Host dihitung tanpa QRIS
+                </p>
+              </div>
+              <div id="split-people-list"></div>
+            </div>
 
-    <!-- ============ 03 Itemized AI Split QRIS ============ -->
-    <section id="pane-patungan" class="pane" data-stage="setup" aria-label="Split QRIS" inert>
-      <div class="deck-area">
-        <div class="pill-switch" data-switch="split" role="group" aria-label="Cara bagi tagihan">
-          <span class="capsule"></span>
-          <button type="button" aria-pressed="true" data-value="ai">AI Receipt Item</button>
-          <button type="button" aria-pressed="false" data-value="manual">Manual Rata</button>
-        </div>
+            <!-- AI Receipt Itemized Assignment -->
+            <div class="vault-box is-lined only-setup" id="ai-items-box">
+              <div class="spread">
+                <h2 class="type-title">Pilih Pemilik Item</h2>
+                <input
+                  type="file"
+                  id="split-ocr-file"
+                  accept="image/*"
+                  hidden
+                />
+                <button type="button" class="mini-pill-btn" id="scan-split-btn">
+                  Scan Struk AI
+                </button>
+              </div>
+              <p class="type-label quiet">
+                Ketuk inisial teman di tiap menu (bisa pilih &gt;1 untuk item
+                patungan).
+              </p>
+              <div id="receipt-items-editor" class="receipt-items-editor"></div>
+              <div class="spread tax-row">
+                <label class="type-label" for="split-tax-input"
+                  >Pajak &amp; Service (Rp)</label
+                >
+                <input
+                  class="entry-field tax-input"
+                  id="split-tax-input"
+                  value="Rp 6.500"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  maxlength="10"
+                />
+              </div>
+            </div>
 
-        <div class="folder-stack" id="folder-stack">
-          <div class="folder-total">
-            <svg class="folder-shape" viewBox="0 0 328 172" preserveAspectRatio="none" aria-hidden="true"><path d="M0 20A20 20 0 0 1 20 0H140c12 0 10 16 24 16H308a20 20 0 0 1 20 20V152a20 20 0 0 1-20 20H20A20 20 0 0 1 0 152Z"/></svg>
-            <strong class="type-display only-setup" id="split-total-display">Rp&nbsp;81.500</strong>
-            <strong class="type-display only-active" id="qris-pct-title">50% Lunas</strong>
-            <p class="quiet only-setup split-note">Itemized + pajak proporsional otomatis</p>
-            <p class="quiet only-active" id="qris-paid-summary">1 dari 2 teman sudah bayar QRIS</p>
-            <div class="progress-track"><span class="progress-fill" id="qris-progress-fill"></span></div>
-            <p class="type-label quiet only-setup" id="split-count-label">Host dihitung tanpa QRIS</p>
+            <!-- Manual Equal Split Input -->
+            <div
+              class="manual-split-box only-setup"
+              id="manual-split-box"
+              hidden
+            >
+              <label class="type-label" for="split-total-input"
+                >Total Tagihan Manual (Rp)</label
+              >
+              <input
+                class="entry-field"
+                id="split-total-input"
+                value="Rp 75.000"
+                inputmode="numeric"
+                autocomplete="off"
+                maxlength="12"
+              />
+            </div>
+
+            <button
+              type="button"
+              class="tap-ghost only-setup"
+              id="toggle-friend-form"
+            >
+              + Tambah Teman
+            </button>
+            <form class="friend-add-form only-setup" id="friend-form" hidden>
+              <input
+                class="entry-field"
+                id="friend-name-input"
+                placeholder="Nama teman (mis. Bima)"
+                autocomplete="off"
+                maxlength="24"
+              />
+              <button type="submit" class="tap-main">Tambah</button>
+            </form>
+
+            <!-- Active Stage: Per-Person Individual QRIS -->
+            <div class="only-active qris-switcher-wrap">
+              <p class="type-label quiet">
+                Pilih QRIS khusus masing-masing teman:
+              </p>
+              <div id="qris-friend-tabs" class="qris-friend-tabs"></div>
+            </div>
+
+            <div class="vault-box is-lined qris-box only-active">
+              <div
+                id="dynamic-qris-wrap"
+                class="dynamic-qris-wrap"
+                aria-label="Kode QRIS unik per teman"
+              ></div>
+              <div>
+                <h2 class="type-title" id="qris-target-name">
+                  QRIS untuk Raka
+                </h2>
+                <p class="type-display qris-target-amt" id="qris-target-amt">
+                  Rp&nbsp;26.000
+                </p>
+                <p class="type-label quiet">
+                  Bayar via GoPay, OVO, DANA, ShopeePay, atau m-Banking
+                </p>
+                <span class="status-pill is-teal" id="qris-order-tag"
+                  >Midtrans QRIS</span
+                >
+              </div>
+            </div>
           </div>
-          <div id="split-people-list"></div>
-        </div>
-
-        <!-- AI Receipt Itemized Assignment -->
-        <div class="vault-box is-lined only-setup" id="ai-items-box">
-          <div class="spread">
-            <h2 class="type-title">Pilih Pemilik Item</h2>
-            <input type="file" id="split-ocr-file" accept="image/*" hidden>
-            <button type="button" class="mini-pill-btn" id="scan-split-btn">Scan Struk AI</button>
+          <div class="tap-foot">
+            <button
+              type="button"
+              class="tap-main only-setup"
+              id="review-split-btn"
+            >
+              Review &amp; Buat QRIS
+            </button>
+            <button type="button" class="tap-main only-active" id="remind-btn">
+              Simulasi Teman Bayar
+            </button>
           </div>
-          <p class="type-label quiet">Ketuk inisial teman di tiap menu (bisa pilih &gt;1 untuk item patungan).</p>
-          <div id="receipt-items-editor" class="receipt-items-editor"></div>
-          <div class="spread tax-row">
-            <label class="type-label" for="split-tax-input">Pajak &amp; Service (Rp)</label>
-            <input class="entry-field tax-input" id="split-tax-input" value="Rp 6.500" inputmode="numeric" autocomplete="off" maxlength="10">
+        </section>
+
+        <!-- ============ 04 C.ai-Style AI Coach ============ -->
+        <section id="pane-buddy" class="pane" aria-label="AI Coach" inert>
+          <div class="deck-area" id="chat-feed" aria-live="polite">
+            <div
+              id="persona-strip"
+              class="persona-strip"
+              role="group"
+              aria-label="Pilih karakter AI"
+            ></div>
+
+            <div class="coach-tools-row">
+              <button
+                type="button"
+                class="mini-pill-btn"
+                id="open-char-creator"
+              >
+                + Karakter
+              </button>
+              <button
+                type="button"
+                class="mini-pill-btn is-outline-pill"
+                id="share-prompt-btn"
+              >
+                Bagikan Prompt
+              </button>
+              <button
+                type="button"
+                class="mini-pill-btn is-outline-pill"
+                id="marketplace-placeholder"
+              >
+                Marketplace
+              </button>
+            </div>
+
+            <div class="spread">
+              <span class="type-label quiet"
+                >Chat harian otomatis terhapus tiap ganti hari</span
+              >
+              <button
+                type="button"
+                class="type-label link-btn"
+                id="reset-chat-btn"
+              >
+                Reset chat
+              </button>
+            </div>
+
+            <div id="chat-messages" class="chat-messages"></div>
           </div>
-        </div>
-
-        <!-- Manual Equal Split Input -->
-        <div class="manual-split-box only-setup" id="manual-split-box" hidden>
-          <label class="type-label" for="split-total-input">Total Tagihan Manual (Rp)</label>
-          <input class="entry-field" id="split-total-input" value="Rp 75.000" inputmode="numeric" autocomplete="off" maxlength="12">
-        </div>
-
-        <button type="button" class="tap-ghost only-setup" id="toggle-friend-form">+ Tambah Teman</button>
-        <form class="friend-add-form only-setup" id="friend-form" hidden>
-          <input class="entry-field" id="friend-name-input" placeholder="Nama teman (mis. Bima)" autocomplete="off" maxlength="24">
-          <button type="submit" class="tap-main">Tambah</button>
-        </form>
-
-        <!-- Active Stage: Per-Person Individual QRIS -->
-        <div class="only-active qris-switcher-wrap">
-          <p class="type-label quiet">Pilih QRIS khusus masing-masing teman:</p>
-          <div id="qris-friend-tabs" class="qris-friend-tabs"></div>
-        </div>
-
-        <div class="vault-box is-lined qris-box only-active">
-          <div id="dynamic-qris-wrap" class="dynamic-qris-wrap" aria-label="Kode QRIS unik per teman"></div>
-          <div>
-            <h2 class="type-title" id="qris-target-name">QRIS untuk Raka</h2>
-            <p class="type-display qris-target-amt" id="qris-target-amt">Rp&nbsp;26.000</p>
-            <p class="type-label quiet">Bayar via GoPay, OVO, DANA, ShopeePay, atau m-Banking</p>
-            <span class="status-pill is-teal" id="qris-order-tag">Midtrans QRIS</span>
-          </div>
-        </div>
-      </div>
-      <div class="tap-foot">
-        <button type="button" class="tap-main only-setup" id="review-split-btn">Review &amp; Buat QRIS</button>
-        <button type="button" class="tap-main only-active" id="remind-btn">Simulasi Teman Bayar</button>
-      </div>
-    </section>
-
-    <!-- ============ 04 C.ai-Style AI Coach ============ -->
-    <section id="pane-buddy" class="pane" aria-label="AI Coach" inert>
-      <div class="deck-area" id="chat-feed" aria-live="polite">
-        <div id="persona-strip" class="persona-strip" role="group" aria-label="Pilih karakter AI"></div>
-
-        <div class="coach-tools-row">
-          <button type="button" class="mini-pill-btn" id="open-char-creator">+ Karakter</button>
-          <button type="button" class="mini-pill-btn is-outline-pill" id="share-prompt-btn">Bagikan Prompt</button>
-          <button type="button" class="mini-pill-btn is-outline-pill" id="marketplace-placeholder">Marketplace</button>
-        </div>
-
-        <div class="spread">
-          <span class="type-label quiet">Chat harian otomatis terhapus tiap ganti hari</span>
-          <button type="button" class="type-label link-btn" id="reset-chat-btn">Reset chat</button>
-        </div>
-
-        <div id="chat-messages" class="chat-messages"></div>
-      </div>
-      <form class="ask-bar" id="ask-bar">
-        <input id="ask-input" placeholder="Tanya sisa budget atau catatan jajan..." aria-label="Tanya coach" autocomplete="off" maxlength="160">
-        <button type="submit" class="send-button" aria-label="Kirim"><svg viewBox="0 0 12 14" aria-hidden="true"><path d="m1 6 5-5 5 5M6 1v12"/></svg></button>
-      </form>
-    </section>
-
-    <!-- ============ 05 Parent ============ -->
-    <section id="pane-wali" class="pane" aria-label="Parent" inert>
-      <div class="deck-area">
-        <div class="stat-row">
-          <div class="vault-box is-green"><svg viewBox="0 0 48 24" width="48" height="24" aria-hidden="true"><path d="M0 24a24 24 0 0 1 48 0Z"/></svg><p><strong class="type-display" data-show="streak-num">6/7</strong><span class="type-label">On-Track</span></p></div>
-          <div class="vault-box is-teal"><svg width="32" height="30" aria-hidden="true"><use href="#halves"/></svg><p><strong class="type-title" data-show="limit-short">Rp&nbsp;50k</strong><span class="type-label">Limit</span></p></div>
-          <div class="vault-box is-gold"><svg viewBox="0 0 28 32" width="28" height="32" aria-hidden="true"><path fill-rule="evenodd" d="M4 14v-4a10 10 0 0 1 20 0v4h4v18H0V14ZM9 14h10v-4a5 5 0 0 0-10 0Z"/></svg><p><strong class="type-title" id="wali-lock-title">Locked</strong><span class="type-label" id="wali-lock-sub">Mode Student</span></p></div>
-        </div>
-
-        <div class="vault-box is-ink guard">
-          <div><h2 class="type-title">Pagar jajan Regan</h2><p class="quiet">Limit baru berlaku setelah disetujui akun Parent.</p></div>
-          <ul class="guard-badges">
-            <li><svg viewBox="0 0 64 56" aria-hidden="true"><path class="on-green" d="M16 0h32l16 28-16 28H16L0 28Z"/><path class="badge-tick" d="m23 28 7 7 13-14"/></svg>Hardcap harian</li>
-            <li><svg viewBox="0 0 64 56" aria-hidden="true"><circle class="on-amber" cx="32" cy="28" r="28"/><use href="#family" x="18" y="16" width="28" height="23"/></svg>Izin wali</li>
-            <li><svg viewBox="0 0 64 56" aria-hidden="true"><use href="#receipt" x="7" width="50" height="56"/></svg>Struk terbuka</li>
-          </ul>
-          <form id="limit-form">
-            <label for="limit-input">Batas jajan per hari</label>
-            <input class="entry-field type-display" id="limit-input" value="Rp 50.000" inputmode="numeric" autocomplete="off" maxlength="12" aria-describedby="limit-hint">
-            <p class="type-label" id="limit-hint" role="status"></p>
-            <button type="submit" class="tap-main">Ajukan Perubahan Limit</button>
+          <form class="ask-bar" id="ask-bar">
+            <input
+              id="ask-input"
+              placeholder="Tanya sisa budget atau catatan jajan..."
+              aria-label="Tanya coach"
+              autocomplete="off"
+              maxlength="160"
+            />
+            <button type="submit" class="send-button" aria-label="Kirim">
+              <svg viewBox="0 0 12 14" aria-hidden="true">
+                <path d="m1 6 5-5 5 5M6 1v12" />
+              </svg>
+            </button>
           </form>
+        </section>
+
+        <!-- ============ 05 Parent ============ -->
+        <section id="pane-wali" class="pane" aria-label="Parent" inert>
+          <div class="deck-area">
+            <div class="stat-row">
+              <div class="vault-box is-green">
+                <svg
+                  viewBox="0 0 48 24"
+                  width="48"
+                  height="24"
+                  aria-hidden="true"
+                >
+                  <path d="M0 24a24 24 0 0 1 48 0Z" />
+                </svg>
+                <p>
+                  <strong class="type-display" data-show="streak-num"
+                    >6/7</strong
+                  ><span class="type-label">On-Track</span>
+                </p>
+              </div>
+              <div class="vault-box is-teal">
+                <svg width="32" height="30" aria-hidden="true">
+                  <use href="#halves" />
+                </svg>
+                <p>
+                  <strong class="type-title" data-show="limit-short"
+                    >Rp&nbsp;50k</strong
+                  ><span class="type-label">Limit</span>
+                </p>
+              </div>
+              <div class="vault-box is-gold">
+                <svg
+                  viewBox="0 0 28 32"
+                  width="28"
+                  height="32"
+                  aria-hidden="true"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M4 14v-4a10 10 0 0 1 20 0v4h4v18H0V14ZM9 14h10v-4a5 5 0 0 0-10 0Z"
+                  />
+                </svg>
+                <p>
+                  <strong class="type-title" id="wali-lock-title">Locked</strong
+                  ><span class="type-label" id="wali-lock-sub"
+                    >Mode Student</span
+                  >
+                </p>
+              </div>
+            </div>
+
+            <div class="vault-box is-ink guard">
+              <div>
+                <h2 class="type-title">Pagar jajan Regan</h2>
+                <p class="quiet">
+                  Limit baru berlaku setelah disetujui akun Parent.
+                </p>
+              </div>
+              <ul class="guard-badges">
+                <li>
+                  <svg viewBox="0 0 64 56" aria-hidden="true">
+                    <path class="on-green" d="M16 0h32l16 28-16 28H16L0 28Z" />
+                    <path class="badge-tick" d="m23 28 7 7 13-14" /></svg
+                  >Hardcap harian
+                </li>
+                <li>
+                  <svg viewBox="0 0 64 56" aria-hidden="true">
+                    <circle class="on-amber" cx="32" cy="28" r="28" />
+                    <use
+                      href="#family"
+                      x="18"
+                      y="16"
+                      width="28"
+                      height="23"
+                    /></svg
+                  >Izin wali
+                </li>
+                <li>
+                  <svg viewBox="0 0 64 56" aria-hidden="true">
+                    <use href="#receipt" x="7" width="50" height="56" /></svg
+                  >Struk terbuka
+                </li>
+              </ul>
+              <form id="limit-form">
+                <label for="limit-input">Batas jajan per hari</label>
+                <input
+                  class="entry-field type-display"
+                  id="limit-input"
+                  value="Rp 50.000"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  maxlength="12"
+                  aria-describedby="limit-hint"
+                />
+                <p class="type-label" id="limit-hint" role="status"></p>
+                <button type="submit" class="tap-main">
+                  Ajukan Perubahan Limit
+                </button>
+              </form>
+            </div>
+
+            <dl class="limit-log" id="limit-log"></dl>
+          </div>
+        </section>
+      </main>
+
+      <nav class="dock-rail" aria-label="Menu utama">
+        <span class="dock-pill"></span>
+        <button
+          type="button"
+          class="dock-tab"
+          data-goto="pane-pulse"
+          aria-current="page"
+        >
+          <svg viewBox="0 0 20 18" aria-hidden="true">
+            <path
+              fill-rule="evenodd"
+              d="m10 0 10 8v10H0V8ZM7 18h6a3 8 0 0 0-6 0Z"
+            /></svg
+          >Home
+        </button>
+        <button type="button" class="dock-tab" data-goto="pane-struk">
+          <svg viewBox="0 0 16 18" aria-hidden="true">
+            <use href="#receipt" /></svg
+          >Tracker
+        </button>
+        <button type="button" class="dock-tab" data-goto="pane-patungan">
+          <svg viewBox="0 0 19 18" aria-hidden="true">
+            <use href="#halves" /></svg
+          >Split QRIS
+        </button>
+        <button type="button" class="dock-tab" data-goto="pane-buddy">
+          <svg viewBox="0 0 20 16" aria-hidden="true">
+            <path
+              fill-rule="evenodd"
+              d="M0 8a8 8 0 0 1 8-8h4a8 8 0 0 1 0 16H0ZM5.500 8a1.500 1.500 0 1 0 3 0 1.500 1.500 0 1 0-3 0ZM11.500 8a1.500 1.500 0 1 0 3 0 1.500 1.500 0 1 0-3 0Z"
+            /></svg
+          >AI Coach
+        </button>
+        <button type="button" class="dock-tab" data-goto="pane-wali">
+          <svg viewBox="0 0 22 18" aria-hidden="true">
+            <use href="#family" /></svg
+          >Parent
+        </button>
+      </nav>
+
+      <!-- ============ 06 HITL & Feature Drawers ============ -->
+      <div class="gate-curtain" data-close></div>
+
+      <section
+        class="gate-drawer"
+        id="gate-01"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="gate-01-title"
+        tabindex="-1"
+        inert
+      >
+        <span class="status-pill is-amber">HUMAN-IN-THE-LOOP GATE</span>
+        <h2 class="type-title" id="gate-01-title">
+          Dua transaksi ini sepertinya sama
+        </h2>
+        <p class="quiet">
+          Cek dulu sebelum digabung. Saldo cuma dipotong sekali.
+        </p>
+        <div class="compare-box">
+          <div class="spread">
+            <span class="status-pill is-teal">Mutasi BCA / API</span
+            ><span class="type-label quiet" id="merge-api-time">14:04</span>
+          </div>
+          <div class="spread">
+            <span id="merge-api-name">Kopi Kenangan</span
+            ><strong class="type-title" id="merge-api-amt"
+              >Rp&nbsp;18.000</strong
+            >
+          </div>
+          <hr />
+          <div class="spread">
+            <span class="status-pill is-gold">OCR Struk</span
+            ><span class="type-label quiet" id="merge-ocr-time">14:02</span>
+          </div>
+          <div class="spread">
+            <span id="merge-ocr-name">KOPI KENANGAN</span
+            ><strong class="type-title" id="merge-ocr-amt"
+              >Rp&nbsp;18.000</strong
+            >
+          </div>
+          <p id="merge-score-text">MatchScore: 0.92</p>
+          <div class="progress-track">
+            <span
+              class="progress-fill"
+              id="merge-score-bar"
+              style="width: 92%"
+            ></span>
+          </div>
         </div>
+        <div class="gate-taps">
+          <button type="button" class="tap-ghost" data-close>
+            Tolak / Batal</button
+          ><button type="button" class="tap-main" id="approve-merge">
+            Gabungkan Struk
+          </button>
+        </div>
+      </section>
 
-        <dl class="limit-log" id="limit-log"></dl>
-      </div>
-    </section>
-  </main>
+      <section
+        class="gate-drawer"
+        id="gate-02"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="gate-02-title"
+        tabindex="-1"
+        inert
+      >
+        <span class="status-pill is-amber">HUMAN-IN-THE-LOOP GATE</span>
+        <h2 class="type-title" id="gate-02-title">
+          Buat QRIS terpisah untuk teman?
+        </h2>
+        <p class="quiet">
+          Host dihitung tanpa QR. Tiap teman dapat kode QRIS sendiri.
+        </p>
+        <div class="compare-box">
+          <div>
+            <strong class="type-display" id="gate-02-total"
+              >Rp&nbsp;81.500</strong
+            >
+            <p class="quiet" id="gate-02-sub">Termasuk pajak proporsional</p>
+          </div>
+          <hr />
+          <div id="gate-02-list" class="gate-split-list"></div>
+        </div>
+        <div class="gate-taps">
+          <button type="button" class="tap-ghost" data-close>
+            Tolak / Batal</button
+          ><button type="button" class="tap-main" id="approve-qris">
+            Buat QRIS Sekarang
+          </button>
+        </div>
+      </section>
 
-  <nav class="dock-rail" aria-label="Menu utama">
-    <span class="dock-pill"></span>
-    <button type="button" class="dock-tab" data-goto="pane-pulse" aria-current="page"><svg viewBox="0 0 20 18" aria-hidden="true"><path fill-rule="evenodd" d="m10 0 10 8v10H0V8ZM7 18h6a3 8 0 0 0-6 0Z"/></svg>Home</button>
-    <button type="button" class="dock-tab" data-goto="pane-struk"><svg viewBox="0 0 16 18" aria-hidden="true"><use href="#receipt"/></svg>Tracker</button>
-    <button type="button" class="dock-tab" data-goto="pane-patungan"><svg viewBox="0 0 19 18" aria-hidden="true"><use href="#halves"/></svg>Split QRIS</button>
-    <button type="button" class="dock-tab" data-goto="pane-buddy"><svg viewBox="0 0 20 16" aria-hidden="true"><path fill-rule="evenodd" d="M0 8a8 8 0 0 1 8-8h4a8 8 0 0 1 0 16H0ZM5.500 8a1.500 1.500 0 1 0 3 0 1.500 1.500 0 1 0-3 0ZM11.500 8a1.500 1.500 0 1 0 3 0 1.500 1.500 0 1 0-3 0Z"/></svg>AI Coach</button>
-    <button type="button" class="dock-tab" data-goto="pane-wali"><svg viewBox="0 0 22 18" aria-hidden="true"><use href="#family"/></svg>Parent</button>
-  </nav>
+      <form
+        class="gate-drawer"
+        id="gate-03"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="gate-03-title"
+        tabindex="-1"
+        inert
+        novalidate
+      >
+        <span class="status-pill is-amber">HUMAN-IN-THE-LOOP GATE</span>
+        <h2 class="type-title" id="gate-03-title">
+          Daily Hardcap (<span data-show="limit">Rp&nbsp;50.000</span>)
+          terlewati
+        </h2>
+        <p class="quiet">Tulis alasannya kalau memang darurat.</p>
+        <div class="compare-box">
+          <div>
+            <strong class="type-display" id="over-total">Rp&nbsp;63.000</strong
+            ><span class="status-pill is-alert"
+              >Lewat <span id="over-by">Rp&nbsp;13.000</span></span
+            >
+          </div>
+          <hr />
+          <div class="spread">
+            <span>Sudah jajan</span
+            ><span data-show="spent">Rp&nbsp;18.000</span>
+          </div>
+          <div class="spread">
+            <span>Catatan baru</span><span id="over-new">Rp&nbsp;45.000</span>
+          </div>
+        </div>
+        <div class="reason-field">
+          <div class="spread">
+            <label for="reason-input">Alasan Darurat</label
+            ><span class="type-label quiet" id="reason-hint">Wajib diisi</span>
+          </div>
+          <input
+            class="entry-field"
+            id="reason-input"
+            placeholder="Misal: ongkos pulang karena hujan"
+            autocomplete="off"
+            maxlength="80"
+            aria-describedby="reason-hint"
+          />
+        </div>
+        <div class="gate-taps">
+          <button type="button" class="tap-ghost" data-close>
+            Tolak / Batal</button
+          ><button type="submit" class="tap-main">Buka Limit Ini</button>
+        </div>
+      </form>
 
-  <!-- ============ 06 HITL & Feature Drawers ============ -->
-  <div class="gate-curtain" data-close></div>
+      <section
+        class="gate-drawer"
+        id="gate-04"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="gate-04-title"
+        tabindex="-1"
+        inert
+      >
+        <span class="status-pill is-amber">HUMAN-IN-THE-LOOP GATE</span>
+        <h2 class="type-title" id="gate-04-title">Kunci limit harian baru?</h2>
+        <p class="quiet">Cuma akun wali yang bisa mengubah limit Regan.</p>
+        <div class="compare-box">
+          <div>
+            <strong class="type-display" id="limit-next">Rp&nbsp;60.000</strong>
+            <p class="quiet">
+              Sebelumnya <span data-show="limit">Rp&nbsp;50.000</span> per hari
+            </p>
+          </div>
+          <hr />
+          <div class="spread">
+            <span>Wajib: PARENT</span
+            ><span class="status-pill is-green" id="role-check"
+              >Peran cocok</span
+            >
+          </div>
+        </div>
+        <div class="gate-taps">
+          <button type="button" class="tap-ghost" data-close>
+            Tolak / Batal</button
+          ><button type="button" class="tap-main" id="approve-limit">
+            Kunci Limit Baru
+          </button>
+        </div>
+      </section>
 
-  <section class="gate-drawer" id="gate-01" role="dialog" aria-modal="true" aria-labelledby="gate-01-title" tabindex="-1" inert>
-    <span class="status-pill is-amber">HUMAN-IN-THE-LOOP GATE</span>
-    <h2 class="type-title" id="gate-01-title">Dua transaksi ini sepertinya sama</h2>
-    <p class="quiet">Cek dulu sebelum digabung. Saldo cuma dipotong sekali.</p>
-    <div class="compare-box">
-      <div class="spread"><span class="status-pill is-teal">Mutasi BCA / API</span><span class="type-label quiet" id="merge-api-time">14:04</span></div>
-      <div class="spread"><span id="merge-api-name">Kopi Kenangan</span><strong class="type-title" id="merge-api-amt">Rp&nbsp;18.000</strong></div>
-      <hr>
-      <div class="spread"><span class="status-pill is-gold">OCR Struk</span><span class="type-label quiet" id="merge-ocr-time">14:02</span></div>
-      <div class="spread"><span id="merge-ocr-name">KOPI KENANGAN</span><strong class="type-title" id="merge-ocr-amt">Rp&nbsp;18.000</strong></div>
-      <p id="merge-score-text">MatchScore: 0.92</p>
-      <div class="progress-track"><span class="progress-fill" id="merge-score-bar" style="width: 92%"></span></div>
-    </div>
-    <div class="gate-taps"><button type="button" class="tap-ghost" data-close>Tolak / Batal</button><button type="button" class="tap-main" id="approve-merge">Gabungkan Struk</button></div>
-  </section>
+      <!-- Import Mutasi BCA Drawer -->
+      <form
+        class="gate-drawer"
+        id="gate-bca"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="gate-bca-title"
+        tabindex="-1"
+        inert
+      >
+        <span class="status-pill is-teal">ARSIP MUTASI BCA (&gt;7 HARI)</span>
+        <h2 class="type-title" id="gate-bca-title">
+          Import File / Foto Mutasi BCA
+        </h2>
+        <p class="quiet">
+          Upload PDF/foto mutasi BCA (AI otomatis baca) atau tempel teks mutasi.
+        </p>
+        <input
+          type="file"
+          id="bca-file-input"
+          accept=".pdf,image/*,.csv,.txt,.html,.htm"
+          hidden
+        />
+        <div class="tap-stack">
+          <button type="button" class="tap-ghost" id="pick-bca-file">
+            Pilih PDF / Foto Mutasi BCA
+          </button>
+          <button
+            type="button"
+            class="mini-pill-btn is-outline-pill"
+            id="fill-bca-sample"
+          >
+            Isi Contoh Teks Mutasi
+          </button>
+        </div>
+        <div class="reason-field">
+          <label class="type-label" for="bca-raw-text"
+            >Atau tempel isi mutasi di sini</label
+          >
+          <textarea
+            class="entry-field textarea-field"
+            id="bca-raw-text"
+            rows="4"
+            placeholder="Contoh: 27/12 | KOPI KENANGAN | 18000 | DB"
+          ></textarea>
+        </div>
+        <div class="gate-taps">
+          <button type="button" class="tap-ghost" data-close>Batal</button
+          ><button type="submit" class="tap-main">
+            Import &amp; Gabungkan
+          </button>
+        </div>
+      </form>
 
-  <section class="gate-drawer" id="gate-02" role="dialog" aria-modal="true" aria-labelledby="gate-02-title" tabindex="-1" inert>
-    <span class="status-pill is-amber">HUMAN-IN-THE-LOOP GATE</span>
-    <h2 class="type-title" id="gate-02-title">Buat QRIS terpisah untuk teman?</h2>
-    <p class="quiet">Host dihitung tanpa QR. Tiap teman dapat kode QRIS sendiri.</p>
-    <div class="compare-box">
-      <div><strong class="type-display" id="gate-02-total">Rp&nbsp;81.500</strong><p class="quiet" id="gate-02-sub">Termasuk pajak proporsional</p></div>
-      <hr>
-      <div id="gate-02-list" class="gate-split-list"></div>
-    </div>
-    <div class="gate-taps"><button type="button" class="tap-ghost" data-close>Tolak / Batal</button><button type="button" class="tap-main" id="approve-qris">Buat QRIS Sekarang</button></div>
-  </section>
+      <!-- Edit Transaction Notes & Timestamp Drawer -->
+      <form
+        class="gate-drawer"
+        id="gate-tx"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="gate-tx-title"
+        tabindex="-1"
+        inert
+      >
+        <span class="status-pill is-gold">DETAIL TRANSAKSI</span>
+        <h2 class="type-title" id="gate-tx-title">Catatan &amp; Waktu</h2>
+        <p class="quiet" id="tx-detail-header">Kopi Kenangan • -Rp 18.000</p>
+        <div class="reason-field">
+          <label class="type-label" for="tx-note-input"
+            >Catatan (apa yang dibeli?)</label
+          >
+          <input
+            class="entry-field"
+            id="tx-note-input"
+            placeholder="Misal: Es kopi susu + risol mayo"
+            maxlength="80"
+          />
+        </div>
+        <div class="two-col-inputs">
+          <div class="reason-field">
+            <label class="type-label" for="tx-date-input">Tanggal</label>
+            <input
+              class="entry-field"
+              id="tx-date-input"
+              placeholder="27/12/2026"
+              maxlength="20"
+            />
+          </div>
+          <div class="reason-field">
+            <label class="type-label" for="tx-time-input">Jam</label>
+            <input
+              class="entry-field"
+              id="tx-time-input"
+              placeholder="14:04"
+              maxlength="10"
+            />
+          </div>
+        </div>
+        <div class="gate-taps">
+          <button type="button" class="tap-ghost" data-close>Tutup</button
+          ><button type="submit" class="tap-main">Simpan Catatan</button>
+        </div>
+      </form>
 
-  <form class="gate-drawer" id="gate-03" role="dialog" aria-modal="true" aria-labelledby="gate-03-title" tabindex="-1" inert novalidate>
-    <span class="status-pill is-amber">HUMAN-IN-THE-LOOP GATE</span>
-    <h2 class="type-title" id="gate-03-title">Daily Hardcap (<span data-show="limit">Rp&nbsp;50.000</span>) terlewati</h2>
-    <p class="quiet">Tulis alasannya kalau memang darurat.</p>
-    <div class="compare-box">
-      <div><strong class="type-display" id="over-total">Rp&nbsp;63.000</strong><span class="status-pill is-alert">Lewat <span id="over-by">Rp&nbsp;13.000</span></span></div>
-      <hr>
-      <div class="spread"><span>Sudah jajan</span><span data-show="spent">Rp&nbsp;18.000</span></div>
-      <div class="spread"><span>Catatan baru</span><span id="over-new">Rp&nbsp;45.000</span></div>
+      <!-- Custom Character Creator Drawer -->
+      <form
+        class="gate-drawer"
+        id="gate-char"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="gate-char-title"
+        tabindex="-1"
+        inert
+      >
+        <span class="status-pill is-teal">KARAKTER AI COACH</span>
+        <h2 class="type-title" id="gate-char-title">Buat Karakter Baru</h2>
+        <p class="quiet">
+          Fokus pada pengingat jajan harian &amp; kebiasaan nabung (bukan saran
+          investasi).
+        </p>
+        <div class="reason-field">
+          <label class="type-label" for="char-name-input">Nama Karakter</label>
+          <input
+            class="entry-field"
+            id="char-name-input"
+            placeholder="Misal: Bendahara Galak"
+            maxlength="22"
+            required
+          />
+        </div>
+        <div class="reason-field">
+          <label class="type-label" for="char-prompt-input"
+            >Gaya Bicara / Prompt</label
+          >
+          <textarea
+            class="entry-field textarea-field"
+            id="char-prompt-input"
+            rows="3"
+            placeholder="Misal: Tegas kayak bendahara kelas nagih kas, suka nyindir halus kalau beli minuman manis."
+            maxlength="220"
+            required
+          ></textarea>
+        </div>
+        <div class="reason-field">
+          <label class="type-label" for="char-greet-input">Salam Pembuka</label>
+          <input
+            class="entry-field"
+            id="char-greet-input"
+            placeholder="Misal: Hoi Regan, laporan kas hari ini!"
+            maxlength="120"
+            required
+          />
+        </div>
+        <div class="gate-taps">
+          <button type="button" class="tap-ghost" data-close>Batal</button
+          ><button type="submit" class="tap-main">Pakai Karakter</button>
+        </div>
+      </form>
     </div>
-    <div class="reason-field">
-      <div class="spread"><label for="reason-input">Alasan Darurat</label><span class="type-label quiet" id="reason-hint">Wajib diisi</span></div>
-      <input class="entry-field" id="reason-input" placeholder="Misal: ongkos pulang karena hujan" autocomplete="off" maxlength="80" aria-describedby="reason-hint">
-    </div>
-    <div class="gate-taps"><button type="button" class="tap-ghost" data-close>Tolak / Batal</button><button type="submit" class="tap-main">Buka Limit Ini</button></div>
-  </form>
 
-  <section class="gate-drawer" id="gate-04" role="dialog" aria-modal="true" aria-labelledby="gate-04-title" tabindex="-1" inert>
-    <span class="status-pill is-amber">HUMAN-IN-THE-LOOP GATE</span>
-    <h2 class="type-title" id="gate-04-title">Kunci limit harian baru?</h2>
-    <p class="quiet">Cuma akun wali yang bisa mengubah limit Regan.</p>
-    <div class="compare-box">
-      <div><strong class="type-display" id="limit-next">Rp&nbsp;60.000</strong><p class="quiet">Sebelumnya <span data-show="limit">Rp&nbsp;50.000</span> per hari</p></div>
-      <hr>
-      <div class="spread"><span>Wajib: PARENT</span><span class="status-pill is-green" id="role-check">Peran cocok</span></div>
-    </div>
-    <div class="gate-taps"><button type="button" class="tap-ghost" data-close>Tolak / Batal</button><button type="button" class="tap-main" id="approve-limit">Kunci Limit Baru</button></div>
-  </section>
-
-  <!-- Import Mutasi BCA Drawer -->
-  <form class="gate-drawer" id="gate-bca" role="dialog" aria-modal="true" aria-labelledby="gate-bca-title" tabindex="-1" inert>
-    <span class="status-pill is-teal">ARSIP MUTASI BCA (&gt;7 HARI)</span>
-    <h2 class="type-title" id="gate-bca-title">Import File / Teks Mutasi BCA</h2>
-    <p class="quiet">Simpan mutasi mingguanmu permanen agar tidak hilang setelah 7 hari.</p>
-    <input type="file" id="bca-file-input" accept=".csv,.txt,.html,.htm" hidden>
-    <div class="tap-stack">
-      <button type="button" class="tap-ghost" id="pick-bca-file">Pilih File Mutasi (.csv / .txt / .html)</button>
-      <button type="button" class="mini-pill-btn is-outline-pill" id="fill-bca-sample">Isi Contoh Mutasi BCA</button>
-    </div>
-    <div class="reason-field">
-      <label class="type-label" for="bca-raw-text">Atau tempel isi mutasi di sini</label>
-      <textarea class="entry-field textarea-field" id="bca-raw-text" rows="4" placeholder="Contoh: 27/12 | KOPI KENANGAN | 18000 | DB"></textarea>
-    </div>
-    <div class="gate-taps"><button type="button" class="tap-ghost" data-close>Batal</button><button type="submit" class="tap-main">Import &amp; Gabungkan</button></div>
-  </form>
-
-  <!-- Edit Transaction Notes & Timestamp Drawer -->
-  <form class="gate-drawer" id="gate-tx" role="dialog" aria-modal="true" aria-labelledby="gate-tx-title" tabindex="-1" inert>
-    <span class="status-pill is-gold">DETAIL TRANSAKSI</span>
-    <h2 class="type-title" id="gate-tx-title">Catatan &amp; Waktu</h2>
-    <p class="quiet" id="tx-detail-header">Kopi Kenangan • -Rp 18.000</p>
-    <div class="reason-field">
-      <label class="type-label" for="tx-note-input">Catatan (apa yang dibeli?)</label>
-      <input class="entry-field" id="tx-note-input" placeholder="Misal: Es kopi susu + risol mayo" maxlength="80">
-    </div>
-    <div class="two-col-inputs">
-      <div class="reason-field">
-        <label class="type-label" for="tx-date-input">Tanggal</label>
-        <input class="entry-field" id="tx-date-input" placeholder="27/12/2026" maxlength="20">
-      </div>
-      <div class="reason-field">
-        <label class="type-label" for="tx-time-input">Jam</label>
-        <input class="entry-field" id="tx-time-input" placeholder="14:04" maxlength="10">
-      </div>
-    </div>
-    <div class="gate-taps"><button type="button" class="tap-ghost" data-close>Tutup</button><button type="submit" class="tap-main">Simpan Catatan</button></div>
-  </form>
-
-  <!-- Custom Character Creator Drawer -->
-  <form class="gate-drawer" id="gate-char" role="dialog" aria-modal="true" aria-labelledby="gate-char-title" tabindex="-1" inert>
-    <span class="status-pill is-teal">KARAKTER AI COACH</span>
-    <h2 class="type-title" id="gate-char-title">Buat Karakter Baru</h2>
-    <p class="quiet">Fokus pada pengingat jajan harian &amp; kebiasaan nabung (bukan saran investasi).</p>
-    <div class="reason-field">
-      <label class="type-label" for="char-name-input">Nama Karakter</label>
-      <input class="entry-field" id="char-name-input" placeholder="Misal: Bendahara Galak" maxlength="22" required>
-    </div>
-    <div class="reason-field">
-      <label class="type-label" for="char-prompt-input">Gaya Bicara / Prompt</label>
-      <textarea class="entry-field textarea-field" id="char-prompt-input" rows="3" placeholder="Misal: Tegas kayak bendahara kelas nagih kas, suka nyindir halus kalau beli minuman manis." maxlength="220" required></textarea>
-    </div>
-    <div class="reason-field">
-      <label class="type-label" for="char-greet-input">Salam Pembuka</label>
-      <input class="entry-field" id="char-greet-input" placeholder="Misal: Hoi Regan, laporan kas hari ini!" maxlength="120" required>
-    </div>
-    <div class="gate-taps"><button type="button" class="tap-ghost" data-close>Batal</button><button type="submit" class="tap-main">Pakai Karakter</button></div>
-  </form>
-</div>
-
-<script src="app.js"></script>
-</body>
+    <script src="app.js"></script>
+  </body>
 </html>

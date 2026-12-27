@@ -3,6 +3,26 @@
 const STORAGE_KEY = "afundz_app_v2";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+// Ganti URL di bawah ini dengan URL Cloudflare Worker kamu
+const MUTASI_API_URL = "https://lively-credit-65aa.regan-rundi302.workers.dev";
+
+// Mengubah file PDF atau foto mutasi menjadi base64 untuk dikirim ke Worker API
+async function prepareMutasiPayload(file) {
+  const buf = await file.arrayBuffer();
+  let binary = "";
+  const bytes = new Uint8Array(buf);
+  for (let i = 0; i < bytes.byteLength; i++)
+    binary += String.fromCharCode(bytes[i]);
+  return {
+    base64Data: btoa(binary),
+    mimeType:
+      file.type ||
+      (file.name.toLowerCase().endsWith(".pdf")
+        ? "application/pdf"
+        : "image/jpeg"),
+  };
+}
+
 // ============================================================================
 // EXTERNAL SERVICE ADAPTERS (Swap these methods when connecting real APIs)
 // ============================================================================
@@ -61,7 +81,28 @@ const AFZ_SERVICES = {
     };
   },
 
-  // 3. BCA Mutasi File / Text Parser (Ready to tune with your real BCA mutasi sample)
+  // 3A. BCA Mutasi AI Multimodal Parser (PDF / Screenshot via Cloudflare Worker + Gemini)
+  async parseBcaMutasiFromFile(file) {
+    const payload = await prepareMutasiPayload(file);
+    const res = await fetch(MUTASI_API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status} dari Worker API`);
+    const { transactions = [] } = await res.json();
+    return transactions.map((tx) => ({
+      date: tx.date || todayDateStr(),
+      time: "12:00",
+      merchant: tx.merchant || "Mutasi BCA",
+      note: tx.note || "Arsip mutasi BCA",
+      amount: Number(tx.amount) || 0,
+      flow: tx.flow === "IN" ? "IN" : "OUT",
+      source: "BCA",
+    }));
+  },
+
+  // 3B. BCA Mutasi Plain-Text Fallback Parser (for pasted text or .csv)
   parseBcaMutasi(rawText) {
     const lines = rawText
       .split(/\r?\n/)
@@ -724,6 +765,42 @@ function addTransaction(
   refreshNumbers();
 }
 
+function importParsedBcaRows(rows) {
+  let added = 0;
+  let skipped = 0;
+
+  rows.forEach((row) => {
+    const exists = state.transactions.some(
+      (tx) =>
+        tx.date === row.date &&
+        tx.amount === row.amount &&
+        tx.merchant.toLowerCase().slice(0, 10) ===
+          row.merchant.toLowerCase().slice(0, 10),
+    );
+    if (exists) {
+      skipped += 1;
+    } else {
+      addTransaction(
+        row.merchant,
+        row.amount,
+        row.flow,
+        "BCA",
+        row.note,
+        row.date,
+        row.time,
+      );
+      added += 1;
+    }
+  });
+
+  state.lastBcaImport = Date.now();
+  saveState();
+  updateBcaReminderUI();
+  if (state.bcaReminderEnabled) AFZ_SERVICES.schedule7DayBcaReminder(true);
+  closeGate();
+  showToast(`BCA: ${added} baru disimpan, ${skipped} duplikat dilewati`);
+}
+
 function findDuplicate(merchant, amount) {
   const norm = merchant.toLowerCase().replace(/[^a-z0-9]/g, "");
   return state.transactions.find((tx) => {
@@ -799,8 +876,22 @@ $("#pick-bca-file").addEventListener("click", () =>
 $("#bca-file-input").addEventListener("change", async (event) => {
   const file = event.target.files[0];
   if (!file) return;
-  $("#bca-raw-text").value = await file.text();
   event.target.value = "";
+
+  // Plain text / CSV files populate the textarea for review
+  if (file.type === "text/plain" || file.name.toLowerCase().endsWith(".csv")) {
+    $("#bca-raw-text").value = await file.text();
+    return;
+  }
+
+  // PDFs & screenshots go directly to the Cloudflare Worker + Gemini AI parser
+  try {
+    showToast("AI sedang membaca mutasi BCA...");
+    const rows = await AFZ_SERVICES.parseBcaMutasiFromFile(file);
+    importParsedBcaRows(rows);
+  } catch (err) {
+    showToast("Gagal membaca mutasi: " + err.message);
+  }
 });
 
 $("#fill-bca-sample").addEventListener("click", () => {
@@ -817,39 +908,7 @@ $("#gate-bca").addEventListener("submit", (event) => {
   if (!raw) return;
 
   const rows = AFZ_SERVICES.parseBcaMutasi(raw);
-  let added = 0;
-  let skipped = 0;
-
-  rows.forEach((row) => {
-    const exists = state.transactions.some(
-      (tx) =>
-        tx.date === row.date &&
-        tx.amount === row.amount &&
-        tx.merchant.toLowerCase().slice(0, 10) ===
-          row.merchant.toLowerCase().slice(0, 10),
-    );
-    if (exists) {
-      skipped += 1;
-    } else {
-      addTransaction(
-        row.merchant,
-        row.amount,
-        row.flow,
-        "BCA",
-        row.note,
-        row.date,
-        row.time,
-      );
-      added += 1;
-    }
-  });
-
-  state.lastBcaImport = Date.now();
-  saveState();
-  updateBcaReminderUI();
-  if (state.bcaReminderEnabled) AFZ_SERVICES.schedule7DayBcaReminder(true);
-  closeGate();
-  showToast(`BCA: ${added} baru disimpan, ${skipped} duplikat dilewati`);
+  importParsedBcaRows(rows);
 });
 
 function askOverride(amount, onApprove) {
