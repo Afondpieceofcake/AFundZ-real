@@ -4,7 +4,7 @@ const STORAGE_KEY = "afundz_app_v3_clean";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 // Ganti URL di bawah ini dengan URL Cloudflare Worker kamu
-const MUTASI_API_URL = "https://lively-credit-65aa.regan-rundi302.workers.dev";
+const MUTASI_API_URL = "https://afundz-bca-mutasi.regan-rundi302.workers.dev/";
 
 // Mengubah file PDF atau foto mutasi menjadi base64 untuk dikirim ke Worker API
 async function prepareMutasiPayload(file) {
@@ -84,9 +84,13 @@ const AFZ_SERVICES = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
-    if (!res.ok) throw new Error(`HTTP ${res.status} dari Worker API`);
-    const { transactions = [] } = await res.json();
-    return transactions.map((tx) => ({
+    const data = await res.json();
+    if (!res.ok)
+      throw new Error(data.error || `HTTP ${res.status} dari Worker API`);
+    if (!data.transactions?.length) {
+      throw new Error(data.debug || "0 transaksi terbaca oleh AI");
+    }
+    return data.transactions.map((tx) => ({
       date: tx.date || todayDateStr(),
       time: "12:00",
       merchant: tx.merchant || "Mutasi BCA",
